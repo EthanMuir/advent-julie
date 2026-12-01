@@ -159,6 +159,8 @@
       @keyframes pop { from { transform: scale(.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
       .modal .m-heart { text-align: center; font-size: 40px; color: var(--rose); line-height: 1; }
       .modal .alan-tsk { display: block; width: 170px; height: 170px; object-fit: cover; border-radius: 50%; margin: 0 auto 6px; border: 4px solid var(--rose); box-shadow: 0 8px 24px rgba(214, 51, 132, .35); }
+      .modal .m-audio { margin-top: 16px; }
+      .modal .m-audio-label { font-size: 13px; font-weight: 700; color: var(--rose); text-align: center; margin-bottom: 6px; }
       .modal .m-date { text-align: center; font-weight: 800; color: var(--ink-soft); margin-top: 8px; text-transform: capitalize; font-size: 15px; }
       .modal .m-tag {
         text-align: center; font-family: "Playfair Display", Georgia, serif; font-style: italic;
@@ -284,6 +286,10 @@
         <div class="m-date" id="mDate"></div>
         <div class="m-tag" id="mTag"></div>
         <div class="m-text" id="mText"></div>
+        <div class="m-audio" id="mAudioWrap" style="display:none;">
+          <div class="m-audio-label">🎙 Un message de ton Canadien :</div>
+          <audio id="mAudio" controls preload="metadata" style="width:100%;"></audio>
+        </div>
         <div class="m-sign">— ton Canadien, qui t'aime tellement</div>
         <button class="m-close" id="mClose" type="button">Je garde ça précieusement ♥</button>
       </div>
@@ -313,6 +319,17 @@
           <div class="lock-error" id="lockError"></div>
           <button class="btn-rose" type="submit" style="margin-top:6px;">Déverrouiller ♥</button>
         </form>
+      </div>
+    </div>
+
+    <!-- Pardon modal -->
+    <div class="overlay" id="pardonModal" role="dialog" aria-modal="true">
+      <div class="modal">
+        <img class="alan-tsk" src="alan-pardon.png" alt="Alan te fait un bisou" />
+        <h2>Pardon accordé ♥</h2>
+        <p class="m-body">Alan te pardonne. Cette fois. 💋<br /><br />
+        Le calendrier est rouvert, tes portes t'attendent, et ton Canadien t'aime toujours autant. Promis, Alan ne dira rien… cette fois.</p>
+        <button class="m-close" id="pardonClose" type="button">Merci Alan ♥</button>
       </div>
     </div>
 
@@ -495,12 +512,20 @@
         el("mDate").textContent = fmtLong.format(parseDate(door.date));
         el("mTag").textContent = "« " + door.tag + " »";
         el("mText").textContent = door.text;
-        el("doorModal").classList.add("show");
-        if (firstOpen) {
-          setTimeout(function () {
-            heartBurst(window.innerWidth / 2, window.innerHeight / 2, 18);
-          }, 120);
+        var audioEl = el("mAudio");
+        if (door.audio) {
+          el("mAudioWrap").style.display = "block";
+          if (audioEl.getAttribute("src") !== door.audio) { audioEl.src = door.audio; }
+        } else {
+          el("mAudioWrap").style.display = "none";
+          audioEl.pause();
+          audioEl.removeAttribute("src");
+          audioEl.load();
         }
+        el("doorModal").classList.add("show");
+        setTimeout(function () {
+          heartBurst(window.innerWidth / 2, window.innerHeight / 2, firstOpen ? 18 : 10);
+        }, 120);
       }
 
       /* ---------- Lock ---------- */
@@ -524,7 +549,11 @@
         showLock();
       });
       el("mClose").addEventListener("click", function () {
+        el("mAudio").pause();
         el("doorModal").classList.remove("show");
+      });
+      el("pardonClose").addEventListener("click", function () {
+        el("pardonModal").classList.remove("show");
       });
       el("lockForm").addEventListener("submit", function (ev) {
         ev.preventDefault();
@@ -536,7 +565,7 @@
           el("lockError").textContent = "";
           hideLock();
           heartBurst(window.innerWidth / 2, window.innerHeight / 2, 22);
-          toast("Calendrier déverrouillé. Sage décision de demander. ♥");
+          el("pardonModal").classList.add("show");
         } else {
           el("lockError").textContent = wrongMessages[wrongCount % wrongMessages.length];
           wrongCount++;
@@ -634,7 +663,9 @@
       }
       function doorsJson() {
         return JSON.stringify(doors.map(function (d) {
-          return { n: d.n, date: d.date, tag: d.tag, text: d.text };
+          var o = { n: d.n, date: d.date, tag: d.tag, text: d.text };
+          if (d.audio) o.audio = d.audio;
+          return o;
         }), null, 2);
       }
       el("downloadJson").addEventListener("click", function () {
@@ -670,7 +701,9 @@
         for (var i = 0; i < arr.length; i++) {
           var d = arr[i];
           if (!d || typeof d.date !== "string" || typeof d.tag !== "string" || typeof d.text !== "string") return null;
-          out.push({ n: typeof d.n === "number" ? d.n : i + 1, date: d.date, tag: d.tag, text: d.text });
+          var o = { n: typeof d.n === "number" ? d.n : i + 1, date: d.date, tag: d.tag, text: d.text };
+          if (typeof d.audio === "string" && d.audio) o.audio = d.audio;
+          out.push(o);
         }
         out.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
         out.forEach(function (d, i) { d.n = i + 1; });
