@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Calendrier — Editor (Ethan only)</title>
+<style>
+  :root{
+    --bg:#fdf7f8;
+    --surface:#ffffff;
+    --surface-2:#fff1f4;
+    --ink:#2b1a20;
+    --ink-soft:#6f5560;
+    --line:#ecd9de;
+    --rose:#c2255c;
+    --rose-strong:#a61e4d;
+    --rose-soft:#fce7ef;
+    --gold:#b7791f;
+    --ok-bg:#e6f4ea;
+    --ok-ink:#1e6b34;
+    --err-bg:#fdecec;
+    --err-ink:#9b2226;
+    --shadow:0 1px 3px rgba(90,20,45,.08), 0 8px 24px rgba(90,20,45,.06);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#171114;
+      --surface:#22181d;
+      --surface-2:#2b1d24;
+      --ink:#f5e9ed;
+      --ink-soft:#c4a7b2;
+      --line:#3d2a33;
+      --rose:#f06595;
+      --rose-strong:#f783ac;
+      --rose-soft:#3a2230;
+      --gold:#e3b341;
+      --ok-bg:#17301f;
+      --ok-ink:#7bd88f;
+      --err-bg:#3a1d1d;
+      --err-ink:#ff9d9d;
+      --shadow:0 1px 3px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.3);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:16px;line-height:1.5;
+  }
+  button,input,textarea{font:inherit;color:inherit}
+  button,[role="button"]{min-height:44px}
+  input:not([type="checkbox"]){min-height:44px}
+  a{color:var(--rose-strong)}
+
+  /* ---------- Passcode gate ---------- */
+  #gate{
+    min-height:100dvh;display:flex;align-items:center;justify-content:center;
+    padding:24px 16px;
+  }
+  .gate-card{
+    width:100%;max-width:400px;background:var(--surface);border:1px solid var(--line);
+    border-radius:18px;box-shadow:var(--shadow);padding:32px 26px;text-align:center;
+  }
+  .gate-card .heart{font-size:30px;color:var(--rose);line-height:1}
+  .gate-card h1{
+    font-family:Georgia,"Times New Roman",serif;font-weight:600;
+    font-size:24px;margin:12px 0 6px;letter-spacing:.01em;
+  }
+  .gate-card p{color:var(--ink-soft);margin:0 0 20px;font-size:15px}
+  .gate-card form{display:flex;flex-direction:column;gap:10px}
+  .gate-card input{
+    width:100%;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;
+    background:var(--bg);text-align:center;font-size:17px;
+  }
+  .gate-card input:focus{outline:2px solid var(--rose);outline-offset:1px;border-color:var(--rose)}
+  .gate-error{min-height:22px;color:var(--err-ink);font-size:14px;margin:2px 0 0}
+  .btn{
+    appearance:none;border:0;cursor:pointer;border-radius:10px;
+    padding:10px 18px;font-weight:600;font-size:15px;
+    background:var(--rose);color:#fff;min-height:44px;
+  }
+  .btn:hover{background:var(--rose-strong)}
+  .btn:disabled{opacity:.55;cursor:wait}
+  .btn-ghost{
+    background:transparent;color:var(--rose-strong);
+    border:1.5px solid var(--line);
+  }
+  .btn-ghost:hover{background:var(--rose-soft)}
+
+  /* ---------- App layout ---------- */
+  #app{display:none}
+  header.topbar{
+    position:sticky;top:0;z-index:20;
+    background:color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-inner{
+    max-width:780px;margin:0 auto;padding:10px 16px;
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  }
+  .topbar h1{
+    font-family:Georgia,"Times New Roman",serif;font-size:19px;font-weight:600;
+    margin:0;flex:1 1 auto;white-space:nowrap;
+  }
+  .topbar h1 .heart{color:var(--rose)}
+  .topbar a{
+    font-size:14px;font-weight:600;text-decoration:none;padding:10px 6px;min-height:44px;
+    display:inline-flex;align-items:center;
+  }
+  .topbar .btn{padding:8px 16px;font-size:14px}
+  #dirty-dot{
+    display:none;font-size:12px;font-weight:700;color:var(--gold);
+    text-transform:uppercase;letter-spacing:.06em;
+  }
+  #dirty-dot.on{display:inline}
+
+  main{max-width:780px;margin:0 auto;padding:18px 16px 40px}
+
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:18px;margin-bottom:16px;
+  }
+  .card h2{font-size:15px;margin:0 0 4px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-soft)}
+  .card .help{font-size:13.5px;color:var(--ink-soft);margin:6px 0 0}
+  .token-row{display:flex;gap:8px;margin-top:10px}
+  .token-row input{
+    flex:1;min-width:0;padding:9px 12px;border:1.5px solid var(--line);
+    border-radius:10px;background:var(--bg);font-size:14px;
+  }
+  .token-row input:focus{outline:2px solid var(--rose);outline-offset:1px;border-color:var(--rose)}
+  .token-row .btn{flex:0 0 auto;padding:8px 14px;font-size:14px}
+  #token-saved{font-size:13px;color:var(--ok-ink);min-height:18px;margin-top:6px}
+
+  .banner{
+    border-radius:10px;padding:12px 14px;font-size:14.5px;margin-bottom:16px;display:none;
+  }
+  .banner.show{display:block}
+  .banner.err{background:var(--err-bg);color:var(--err-ink)}
+  .banner.ok{background:var(--ok-bg);color:var(--ok-ink)}
+  .banner.info{background:var(--rose-soft);color:var(--ink)}
+
+  #loading{
+    text-align:center;color:var(--ink-soft);padding:36px 0;font-size:15px;
+  }
+
+  /* ---------- Door editors ---------- */
+  .door{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:16px 18px 12px;margin-bottom:14px;
+  }
+  .door.today{border:2px solid var(--rose);background:var(--surface-2);padding:15px 17px 11px}
+  .door-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .door-num{
+    font-family:Georgia,"Times New Roman",serif;font-size:21px;font-weight:700;color:var(--rose-strong);
+  }
+  .door-date{font-weight:600;font-size:15px}
+  .badge{
+    font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+    padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink-soft);
+  }
+  .badge.today{background:var(--rose);border-color:var(--rose);color:#fff}
+  .door label{
+    display:block;font-size:12.5px;font-weight:700;letter-spacing:.05em;
+    text-transform:uppercase;color:var(--ink-soft);margin:10px 0 5px;
+  }
+  .door input[type="text"]{
+    width:100%;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;
+    background:var(--bg);font-size:15px;min-height:44px;
+  }
+  .door textarea{
+    width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;
+    background:var(--bg);font-size:15.5px;line-height:1.55;resize:none;overflow:hidden;
+    min-height:110px;
+  }
+  .door input[type="text"]:focus,.door textarea:focus{
+    outline:2px solid var(--rose);outline-offset:1px;border-color:var(--rose);
+  }
+  .char-count{font-size:12.5px;color:var(--ink-soft);text-align:right;margin-top:4px}
+
+  .save-block{display:flex;flex-direction:column;gap:10px;margin:22px 0 6px}
+  .save-block .btn{width:100%;font-size:16px;padding:13px}
+  #save-status{font-size:14.5px;min-height:20px;text-align:center}
+  #save-status.ok{color:var(--ok-ink)}
+  #save-status.err{color:var(--err-ink)}
+
+  .footnote{
+    font-size:13.5px;color:var(--ink-soft);border-top:1px solid var(--line);
+    padding-top:14px;margin-top:18px;
+  }
+  @media (max-width:520px){
+    .topbar h1{font-size:17px;flex-basis:100%}
+    .door{padding:14px 14px 10px}
+    .door.today{padding:13px 13px 9px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ PASSCODE GATE ============ -->
+<section id="gate" aria-label="Passcode">
+  <div class="gate-card">
+    <div class="heart" aria-hidden="true">♥</div>
+    <h1>Calendrier — Editor</h1>
+    <p>This one's just for Ethan. Enter the passcode to edit what's behind each door.</p>
+    <form id="gate-form" autocomplete="off">
+      <input id="gate-input" type="password" inputmode="text" autocapitalize="none"
+             autocorrect="off" spellcheck="false" placeholder="Passcode" aria-label="Passcode" />
+      <button class="btn" type="submit">Unlock editor</button>
+      <p class="gate-error" id="gate-error" role="alert"></p>
+    </form>
+  </div>
+</section>
+
+<!-- ============ EDITOR ============ -->
+<div id="app">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1>Calendrier — Editor <span class="heart" aria-hidden="true">♥</span></h1>
+      <span id="dirty-dot" aria-live="polite">● Unsaved</span>
+      <a href="index.html">Open Julie's calendar →</a>
+      <button class="btn save-btn" type="button">Save all changes</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="banner" id="load-banner" role="alert"></div>
+
+    <section class="card" aria-label="GitHub token settings">
+      <h2>GitHub token</h2>
+      <div class="token-row">
+        <input id="token-input" type="password" placeholder="github_pat_…" aria-label="GitHub personal access token"
+               autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" />
+        <button class="btn btn-ghost" id="token-toggle" type="button">Show</button>
+      </div>
+      <p class="help">Create a fine-grained token on GitHub with Contents read &amp; write access to the EthanMuir/advent-julie repo only, paste it here once.</p>
+      <p class="help">It's stored only in this browser on this device and is only ever sent to api.github.com when you save.</p>
+      <p id="token-saved" aria-live="polite"></p>
+    </section>
+
+    <div class="banner info" id="save-banner" role="status"></div>
+
+    <div id="loading">Loading the doors… ♥</div>
+    <div id="doors"></div>
+
+    <div class="save-block">
+      <button class="btn save-btn" type="button">Save all changes</button>
+      <p id="save-status" aria-live="polite"></p>
+    </div>
+
+    <p class="footnote">Note: which doors Julie has opened is stored only on her phone, so this page can't show her progress — it only edits the texts.</p>
+  </main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var REPO = "EthanMuir/advent-julie";
+  var FILE = "doors.json";
+  var API_URL = "https://api.github.com/repos/" + REPO + "/contents/" + FILE;
+  var PASSCODE = "canadien";
+  var TOKEN_KEY = "advent-edit-token";
+  var GATE_KEY = "advent-edit-unlocked";
+
+  var state = {
+    doors: [],       // [{date, tag, text, ...}]
+    meta: {},
+    loadedFromFile: false
+  };
+
+  /* ---------- Built-in draft set (used only if doors.json can't be fetched,
+     e.g. previewing this page before it's exported next to doors.json) --- */
+  var FALLBACK = {
+    meta: { title: "Pour Julie", from: "Ethan", start: "2026-12-01", end: "2027-01-06" },
+    doors: [
+      {date:"2026-12-01", tag:"Day one", text:"We start here — thirty-seven little doors between now and the flight home, and every one is just an excuse to tell you something true. First one: you are my favourite part of every single day, even from an ocean away. — ton Canadien qui t'aime tellement"},
+      {date:"2026-12-02", tag:"Pour toi", text:"Aujourd'hui, a small one: I love the way you say my name. Nobody else says it like that. It sounds like I belong somewhere — with you."},
+      {date:"2026-12-03", tag:"16 days", text:"Sixteen days until I get on that plane. I've started a countdown in my head and honestly it's the only math I've ever enjoyed. Tu me manques déjà."},
+      {date:"2026-12-04", tag:"Something I notice", text:"You study, you work, you carry a hundred things at once — and you still make room to laugh with me at the end of the day. I notice that. I admire that. I don't take it for granted for one second."},
+      {date:"2026-12-05", tag:"Honest answer", text:"If someone asked me what I'm most looking forward to this month, the honest answer isn't Paris or the trains or any of it. It's your face at the airport. Everything else is decoration."},
+      {date:"2026-12-06", tag:"Saint-Nicolas", text:"Joyeuse Saint-Nicolas, ma belle. No chocolate in a shoe from me today — just this: you make ordinary days feel like occasions, and that's a rare kind of magic."},
+      {date:"2026-12-07", tag:"A funny one", text:"Serious compliment, delivered seriously: you could make a spreadsheet romantic. I don't know how you do it. I've seen you plan things and thought, wow, I get to be loved by the most competent woman in France. Lucky me. Unlucky spreadsheets — they never stood a chance."},
+      {date:"2026-12-08", tag:"Your laugh", text:"Your laugh is my favourite sound in the world, and I include every song I've ever loved in that competition. It wins. It always wins."},
+      {date:"2026-12-09", tag:"Halfway there", text:"We're halfway through the waiting now. Somewhere between your exams and my packing chaos, there's a version of us, very soon, drinking coffee in Paris like it's the most normal thing in the world. I can't wait to be normal with you."},
+      {date:"2026-12-10", tag:"Brave", text:"You're preparing for one of the hardest exams there is, and you do it with more grace than you give yourself credit for. Whatever the result, Julie — je suis fier de toi. So proud of you."},
+      {date:"2026-12-11", tag:"One week", text:"One week from today I'll be somewhere over the Atlantic, probably too excited to sleep, definitely annoying the person next to me by smiling at nothing. That nothing is you."},
+      {date:"2026-12-12", tag:"Specific, because it's true", text:"I love how curious you are. You want to understand everything properly — law, the world, how things work. Talking to you makes me smarter and happier at the same time, which is a very unfair combination for every other conversation I have."},
+      {date:"2026-12-13", tag:"Sainte-Lucie", text:"The darkest weeks of the year, and you are — forgive the cheese, it's an advent calendar, cheese is mandatory — the light in mine. Cliché, yes. Also completely true."},
+      {date:"2026-12-14", tag:"Three days", text:"Three days. My suitcase is judging me from the corner of the room. Whatever I forget, I forget — the only thing I actually need to bring is me, and I'm very much included in the trip. Get ready."},
+      {date:"2026-12-15", tag:"A promise", text:"A promise for the trip: I will try every French thing you put in front of me, I will butcher your beautiful language with enthusiasm, and I will hold your hand in every city like it's my job. It's a good job. I love my job."},
+      {date:"2026-12-16", tag:"Tomorrow", text:"Tomorrow I fly. Sleep well tonight, ma chérie — when you wake up, I'll already be on my way to you. This is the last door of the waiting part. Everything after this is us."},
+      {date:"2026-12-17", tag:"✈ Flight day", text:"Today's the day — AF327, Ottawa to Paris, seat 45C, one very excited Canadian on board. Somewhere tonight I'll be asleep over the Atlantic, dreaming in your direction. Next door, I'm THERE. Je arrive, mon amour."},
+      {date:"2026-12-18", tag:"Paris — I'm here", text:"I'm here. Same continent, same city, same air. Whatever we do today — even if it's just sleeping off the jet lag and eating something warm — it's already the best day of my year, because it starts with you in it."},
+      {date:"2026-12-19", tag:"Paris", text:"Paris with you hits different. Everyone else is visiting a famous city; I'm just following the person I love around her own country, watching her be at home in it. That's my favourite view in France, and it's not even a contest."},
+      {date:"2026-12-20", tag:"Paris", text:"A compliment for a wandering day: you are my favourite person to get lost with. Wrong streets, wrong directions, doesn't matter — if you're holding my hand, we're not lost, we're on an adventure you didn't plan, which I know is your favourite kind. (It's not. I know. I love you anyway.)"},
+      {date:"2026-12-21", tag:"Solstice", text:"The shortest day of the year, and I get to spend it with you in Paris. From here the days only get longer — like the list of reasons I'm grateful for you. Coincidence? Probably. Am I using it anyway? Absolutely."},
+      {date:"2026-12-22", tag:"Last Paris day (for now)", text:"Last day of this Paris chapter before Poitiers. Thank you for showing me your Paris — not the postcard one, yours. I love your version best. Tomorrow: the train, your family, and Christmas. I'm a little nervous and a lot happy."},
+      {date:"2026-12-23", tag:"🚄 To Poitiers", text:"TGV day — Paris to Poitiers, early train, sleepy Canadian, beautiful co-passenger. Today I meet the people who made you, in the place that made you. Tell them I said merci in advance. And thank you — for bringing me into the heart of your life like this."},
+      {date:"2026-12-24", tag:"🧗 Christmas Eve", text:"Christmas Eve: climbing this morning, dinner at your mom's tonight, and you at the centre of all of it. Watching you with your family, in your language, in your home — Julie, I fall for you in new ways here. Joyeux réveillon, mon amour."},
+      {date:"2026-12-25", tag:"🎄 Joyeux Noël", text:"Joyeux Noël, ma Julie. The big door, so here's the big sentence: loving you is the best decision I never really had to make — it just happened, completely, the way the best things do. Thank you for this Christmas, for your family opening their home to me, and for you. Je t'aime, aujourd'hui et tous les jours qui viennent. — ton Canadien, qui t'aime tellement"},
+      {date:"2026-12-26", tag:"Grandma's", text:"Today, your grandma's. I love seeing where you come from — every person who loved you before me helped build the person I get to love now, and I'm grateful to every one of them. Be my translator and my guide today; I'll be the polite Canadian who eats everything and compliments the cook in broken French."},
+      {date:"2026-12-27", tag:"🎂 Your dad's birthday", text:"Your dad's birthday, the whole family together. A compliment for you, hostess and daughter edition: you take care of everyone around you so naturally that people forget to ask who's taking care of you. I notice. That's my job while I'm here — and after, from wherever I am."},
+      {date:"2026-12-28", tag:"🚄 Back to Paris", text:"Tonight we ride back to Paris — OUIGO, evening train, Poitiers in the rear window. Thank you for sharing your family Christmas with me. I came as your boyfriend and I'm leaving Poitiers feeling like I belong a little bit. That's because of you."},
+      {date:"2026-12-29", tag:"Paris again", text:"Paris, round two — and this time I get to ring in a whole new year with you. A compliment for the home stretch of December: you make every place better just by being in it. Paris was already Paris. Then you walked through it with me, and now it's ours."},
+      {date:"2026-12-30", tag:"Almost New Year", text:"Tomorrow night we count down in Paris. Before the noise and the fireworks, a quiet one: this year, whatever else it held, it held the start of so much of us. I'm proud of us — of how we love across an ocean like it's nothing. It is not nothing. We just make it look easy."},
+      {date:"2026-12-31", tag:"🎆 New Year's Eve", text:"Bonne année in a few hours, mon amour. Tonight, in Paris, with your hand in mine, a new year starts — and I already know my resolution: more of this. More you, more us, more finding our way to the same place. Everything else is details. Je t'aime, this year and next."},
+      {date:"2027-01-01", tag:"🚄 To Annecy", text:"New Year's Day, and we're off to Annecy — mountains, the lake, the cold clean air. Starting a year travelling beside you feels like a promise the year is making to me. First compliment of 2027: you're still my favourite person. Undefeated. No recount needed."},
+      {date:"2027-01-02", tag:"Annecy", text:"Annecy looks like a storybook, and still, the best part of being here is watching you take it in. I hope you know that — that your joy is contagious, that your face doing the happy thing is my favourite scenery in France. Alps included. Alps understand; they've been outshone before. (They have not. But you do it.)"},
+      {date:"2027-01-03", tag:"Annecy", text:"A slower day, a deeper compliment: I love who I am when I'm with you — calmer, braver, funnier (debatable), more myself. That's what the right person does. You don't change me; you bring me out. Merci pour ça, ma chérie."},
+      {date:"2027-01-04", tag:"🚄 Back to Paris", text:"The train back to Paris today, and the trip quietly enters its last chapter. I won't waste today's door being sad — instead: thank you. For every plan, every translation, every laugh, every family door you opened for me. These weeks are ours forever now."},
+      {date:"2027-01-05", tag:"One more Paris day", text:"Our last full day. Let's not spend it saying goodbye early — let's spend it the way we spent all the others: together, on purpose. Tonight's compliment is simple and it's the truest one in this whole calendar: home, for me, is increasingly just wherever you are."},
+      {date:"2027-01-06", tag:"✈ Home — not goodbye", text:"The last door, mon amour. Today I fly home — AF328, Paris to Ottawa — but this is not a goodbye door, it's a thank-you door. Thank you for twenty days I'll be retelling for years. The distance goes back to being an ocean tomorrow, but we have proved, door by door, day by day, that an ocean is not a match for us. Je t'aime. À très bientôt. — ton Canadien, qui t'aime tellement, and who is already planning the next trip."}
+    ]
+  };
+
+  /* ---------- Helpers ---------- */
+  function $(id){ return document.getElementById(id); }
+  function todayStr(){
+    var d = new Date();
+    var m = String(d.getMonth()+1).padStart(2,"0");
+    var day = String(d.getDate()).padStart(2,"0");
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+  function fmtDate(dateStr){
+    var d = new Date(dateStr + "T12:00:00");
+    return d.toLocaleDateString("en-US", { weekday:"short", month:"short", day:"numeric", year:"numeric" });
+  }
+  function b64EncodeUnicode(str){
+    var bytes = new TextEncoder().encode(str);
+    var bin = "";
+    var chunk = 0x8000;
+    for (var i = 0; i < bytes.length; i += chunk){
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(bin);
+  }
+  function autoGrow(ta){
+    ta.style.height = "auto";
+    ta.style.height = Math.max(110, ta.scrollHeight + 2) + "px";
+  }
+  var dirty = false;
+  function markDirty(){
+    if (!dirty){ dirty = true; $("dirty-dot").classList.add("on"); }
+  }
+  function clearDirty(){
+    dirty = false; $("dirty-dot").classList.remove("on");
+  }
+
+  /* ---------- Gate ---------- */
+  function unlock(){
+    $("gate").style.display = "none";
+    $("app").style.display = "block";
+    initEditor();
+  }
+  if (sessionStorage.getItem(GATE_KEY) === "1"){
+    unlock();
+  }
+  $("gate-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var val = $("gate-input").value.trim().toLowerCase();
+    if (val === PASSCODE){
+      sessionStorage.setItem(GATE_KEY, "1");
+      $("gate-error").textContent = "";
+      unlock();
+    } else {
+      var msgs = [
+        "Nope — that's not it. Nice try though. ♥",
+        "Hmm, not quite. Only Ethan knows this one.",
+        "Wrong passcode — the doors stay shut. Try again?"
+      ];
+      $("gate-error").textContent = msgs[Math.floor(Math.random()*msgs.length)];
+      $("gate-input").select();
+    }
+  });
+
+  /* ---------- Editor init ---------- */
+  var initialised = false;
+  function initEditor(){
+    if (initialised) return;
+    initialised = true;
+
+    // Token: restore + persist
+    var tokenInput = $("token-input");
+    try {
+      var saved = localStorage.getItem(TOKEN_KEY);
+      if (saved) tokenInput.value = saved;
+    } catch(e){}
+    tokenInput.addEventListener("input", function(){
+      try { localStorage.setItem(TOKEN_KEY, tokenInput.value.trim()); } catch(e){}
+      $("token-saved").textContent = tokenInput.value.trim() ? "Token saved on this device." : "";
+    });
+    $("token-toggle").addEventListener("click", function(){
+      var isPw = tokenInput.type === "password";
+      tokenInput.type = isPw ? "text" : "password";
+      this.textContent = isPw ? "Hide" : "Show";
+    });
+
+    document.querySelectorAll(".save-btn").forEach(function(btn){
+      btn.addEventListener("click", saveAll);
+    });
+
+    loadDoors();
+  }
+
+  function showLoadBanner(msg, kind){
+    var b = $("load-banner");
+    b.textContent = msg;
+    b.className = "banner show " + (kind || "err");
+  }
+  function hideLoadBanner(){ $("load-banner").className = "banner"; }
+
+  function loadDoors(){
+    $("loading").style.display = "block";
+    fetch("doors.json", { cache: "no-store" })
+      .then(function(r){
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
+      .then(function(data){
+        if (!data || !Array.isArray(data.doors)) throw new Error("doors.json has no doors array");
+        state.doors = data.doors.slice().sort(function(a,b){ return a.date < b.date ? -1 : 1; });
+        state.meta = data.meta || {};
+        state.loadedFromFile = true;
+        hideLoadBanner();
+        render();
+      })
+      .catch(function(err){
+        // Preview / not-yet-exported: fall back to the draft set so the
+        // editor is still fully usable, and say so plainly.
+        state.doors = FALLBACK.doors.slice();
+        state.meta = FALLBACK.meta;
+        state.loadedFromFile = false;
+        showLoadBanner("Couldn't load doors.json (" + err.message + "). Showing the built-in draft set instead — once this page sits next to doors.json in the repo, it will load the live file. Saving still works: it writes the doors below to GitHub.", "err");
+        render();
+      })
+      .finally(function(){
+        $("loading").style.display = "none";
+      });
+  }
+
+  function render(){
+    var wrap = $("doors");
+    wrap.innerHTML = "";
+    var today = todayStr();
+    state.doors.forEach(function(door, i){
+      var isToday = door.date === today;
+      var isPast = door.date < today;
+
+      var card = document.createElement("article");
+      card.className = "door" + (isToday ? " today" : "");
+
+      var head = document.createElement("div");
+      head.className = "door-head";
+      var num = document.createElement("span");
+      num.className = "door-num";
+      num.textContent = "Door " + (i + 1);
+      var date = document.createElement("span");
+      date.className = "door-date";
+      date.textContent = fmtDate(door.date);
+      var badge = document.createElement("span");
+      badge.className = "badge" + (isToday ? " today" : "");
+      badge.textContent = isToday ? "Today" : (isPast ? "Past" : "Coming up");
+      head.appendChild(num); head.appendChild(date); head.appendChild(badge);
+      card.appendChild(head);
+
+      var tagLabel = document.createElement("label");
+      tagLabel.textContent = "Tag";
+      tagLabel.htmlFor = "tag-" + i;
+      var tagInput = document.createElement("input");
+      tagInput.type = "text";
+      tagInput.id = "tag-" + i;
+      tagInput.value = door.tag || "";
+      tagInput.placeholder = "Short label, e.g. Paris";
+      tagInput.addEventListener("input", function(){
+        state.doors[i].tag = this.value;
+        markDirty();
+      });
+      card.appendChild(tagLabel); card.appendChild(tagInput);
+
+      var textLabel = document.createElement("label");
+      textLabel.textContent = "Compliment";
+      textLabel.htmlFor = "text-" + i;
+      var ta = document.createElement("textarea");
+      ta.id = "text-" + i;
+      ta.rows = 4;
+      ta.value = door.text || "";
+      ta.placeholder = "What's behind this door…";
+      var count = document.createElement("div");
+      count.className = "char-count";
+      count.textContent = (door.text || "").length + " characters";
+      ta.addEventListener("input", function(){
+        state.doors[i].text = this.value;
+        count.textContent = this.value.length + " characters";
+        autoGrow(this);
+        markDirty();
+      });
+      card.appendChild(textLabel); card.appendChild(ta); card.appendChild(count);
+
+      wrap.appendChild(card);
+      autoGrow(ta);
+    });
+  }
+
+  /* ---------- Save to GitHub ---------- */
+  function setSaveStatus(msg, kind){
+    var s = $("save-status");
+    s.textContent = msg || "";
+    s.className = kind || "";
+    var b = $("save-banner");
+    if (msg){
+      b.textContent = msg;
+      b.className = "banner show " + (kind === "err" ? "err" : kind === "ok" ? "ok" : "info");
+    } else {
+      b.className = "banner";
+      b.textContent = "";
+    }
+  }
+
+  function saveAll(){
+    var token = $("token-input").value.trim();
+    if (!token){
+      setSaveStatus("Paste your GitHub token first", "err");
+      $("token-input").focus();
+      $("token-input").scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+
+    var buttons = document.querySelectorAll(".save-btn");
+    buttons.forEach(function(b){ b.disabled = true; b.textContent = "Saving…"; });
+    setSaveStatus("Saving… fetching the current doors.json from GitHub…", "info");
+
+    var headers = {
+      "Authorization": "Bearer " + token,
+      "Accept": "application/vnd.github+json"
+    };
+
+    // 1) Get current sha (404 = file doesn't exist yet; create it without sha)
+    fetch(API_URL, { headers: headers })
+      .then(function(r){
+        if (r.status === 404) return { sha: null };
+        if (!r.ok){
+          return r.json().then(function(j){
+            throw new Error(j && j.message ? j.message : ("GitHub GET failed: HTTP " + r.status));
+          });
+        }
+        return r.json();
+      })
+      .then(function(info){
+        setSaveStatus("Saving… writing the updated doors.json…", "info");
+        var payload = { doors: state.doors, meta: state.meta };
+        var body = {
+          message: "Update door texts from editor",
+          content: b64EncodeUnicode(JSON.stringify(payload, null, 2) + "\n"),
+          branch: "main"
+        };
+        if (info && info.sha) body.sha = info.sha;
+        // 2) PUT updated file
+        return fetch(API_URL, {
+          method: "PUT",
+          headers: {
+            "Authorization": "Bearer " + token,
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(body)
+        });
+      })
+      .then(function(r){
+        if (!r.ok){
+          return r.json().then(function(j){
+            throw new Error(j && j.message ? j.message : ("GitHub save failed: HTTP " + r.status));
+          });
+        }
+        return r.json();
+      })
+      .then(function(){
+        clearDirty();
+        setSaveStatus("Saved — Julie's calendar will show the new text on her next visit; doors.json is fetched fresh each load", "ok");
+      })
+      .catch(function(err){
+        setSaveStatus(err.message, "err");
+      })
+      .finally(function(){
+        buttons.forEach(function(b){ b.disabled = false; b.textContent = "Save all changes"; });
+      });
+  }
+})();
+</script>
+</body>
+</html>

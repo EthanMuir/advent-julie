@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Pour Julie — Calendrier de l'Avent</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], input:not([type="checkbox"], [type="radio"]), textarea { min-height: 2.25rem; }
+      * { box-sizing: border-box; }
+      :root {
+        color-scheme: light dark;
+        --bg: #fff3f6;
+        --bg2: #ffe3ec;
+        --card: #ffffff;
+        --ink: #57182e;
+        --ink-soft: #8a4358;
+        --rose: #e0245e;
+        --rose-deep: #b3123f;
+        --rose-dark: #7f1d3a;
+        --gold: #d99a2b;
+        --line: #f6c3d4;
+        --door-bg: linear-gradient(160deg, #ffffff 0%, #ffeef4 100%);
+        --shadow: 0 10px 30px rgba(179, 18, 63, .16);
+        --overlay: rgba(87, 24, 46, .55);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #2b0e1b;
+          --bg2: #3d1226;
+          --card: #42162b;
+          --ink: #ffe9f1;
+          --ink-soft: #f3b8cc;
+          --rose: #ff5c8a;
+          --rose-deep: #ff7ba3;
+          --rose-dark: #ffc2d6;
+          --line: #6e2a47;
+          --door-bg: linear-gradient(160deg, #4d1a32 0%, #3a1125 100%);
+          --shadow: 0 10px 30px rgba(0,0,0,.45);
+          --overlay: rgba(10, 2, 6, .7);
+        }
+      }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        font-family: "Nunito", system-ui, sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(1100px 500px at 85% -10%, var(--bg2), transparent 60%),
+          radial-gradient(900px 480px at -10% 20%, var(--bg2), transparent 55%),
+          var(--bg);
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+      #hearts-bg { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+      #hearts-bg span {
+        position: absolute; bottom: -40px; color: var(--rose); opacity: 0;
+        animation: floatUp linear infinite; line-height: 1; user-select: none;
+      }
+      @keyframes floatUp {
+        0% { transform: translateY(0) rotate(-8deg) scale(1); opacity: 0; }
+        10% { opacity: .35; }
+        85% { opacity: .25; }
+        100% { transform: translateY(-110vh) rotate(14deg) scale(1.15); opacity: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #hearts-bg span { animation: none; opacity: .12; }
+        * { animation-duration: .001s !important; transition-duration: .001s !important; }
+      }
+      .wrap { position: relative; z-index: 1; max-width: 1060px; margin: 0 auto; padding: 28px 16px 64px; }
+      header.hero { text-align: center; padding: 18px 8px 6px; }
+      .hero .big-heart { font-size: 44px; color: var(--rose); display: inline-block; animation: pulse 1.8s ease-in-out infinite; }
+      @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.14); } }
+      h1 {
+        font-family: "Playfair Display", Georgia, serif; font-weight: 800;
+        font-size: clamp(44px, 9vw, 76px); margin: 4px 0 6px; color: var(--rose-dark);
+        letter-spacing: .01em;
+      }
+      .hero .sub {
+        font-family: "Playfair Display", Georgia, serif; font-style: italic;
+        font-size: clamp(17px, 3.6vw, 22px); color: var(--ink-soft); margin: 0 auto; max-width: 560px;
+      }
+      .countdown {
+        display: inline-block; margin-top: 18px; padding: 10px 20px; border-radius: 999px;
+        background: var(--rose); color: #fff; font-weight: 800; font-size: 16px;
+        box-shadow: var(--shadow);
+      }
+      .progress { margin: 26px auto 4px; max-width: 620px; text-align: center; }
+      .progress .label { font-weight: 800; font-size: 17px; }
+      .progress .hearts-row { margin-top: 8px; font-size: 15px; line-height: 1.5; letter-spacing: 2px; word-break: break-all; }
+      .hearts-row .on { color: var(--rose); }
+      .hearts-row .off { color: var(--line); }
+      .hint { text-align: center; color: var(--ink-soft); font-size: 14.5px; margin: 10px auto 0; max-width: 520px; }
+      .grid {
+        display: grid; gap: 12px; margin-top: 26px;
+        grid-template-columns: repeat(3, 1fr);
+      }
+      @media (min-width: 560px) { .grid { grid-template-columns: repeat(4, 1fr); gap: 14px; } }
+      @media (min-width: 860px) { .grid { grid-template-columns: repeat(6, 1fr); gap: 16px; } }
+      .door {
+        position: relative; border: 2px solid var(--line); background: var(--door-bg);
+        border-radius: 18px; padding: 14px 8px 12px; cursor: pointer; text-align: center;
+        box-shadow: var(--shadow); color: var(--ink);
+        font-family: inherit; width: 100%;
+        transition: transform .15s ease, border-color .15s ease;
+      }
+      .door:hover, .door:focus-visible { transform: translateY(-3px); border-color: var(--rose); outline: none; }
+      .door .num {
+        font-family: "Playfair Display", Georgia, serif; font-weight: 800;
+        font-size: clamp(26px, 6vw, 34px); color: var(--rose-deep); display: block; line-height: 1;
+      }
+      .door .when { display: block; margin-top: 5px; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); text-transform: capitalize; }
+      .door .heart { display: block; margin-top: 7px; font-size: 20px; color: var(--line); line-height: 1; }
+      .door.opened { border-color: var(--rose); }
+      .door.opened .heart { color: var(--rose); }
+      .door.opened .num { color: var(--rose-dark); }
+      .door.shake { animation: shake .5s ease; }
+      @keyframes shake {
+        0%,100% { transform: translateX(0); } 15% { transform: translateX(-8px) rotate(-2deg); }
+        30% { transform: translateX(7px) rotate(2deg); } 45% { transform: translateX(-6px); }
+        60% { transform: translateX(5px); } 75% { transform: translateX(-3px); }
+      }
+      footer { text-align: center; margin-top: 44px; color: var(--ink-soft); font-size: 14px; }
+      footer .sign { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-size: 17px; color: var(--rose-deep); }
+      .ethan-link {
+        margin-top: 14px; background: none; border: none; color: var(--ink-soft);
+        font-size: 12.5px; text-decoration: underline; cursor: pointer; font-family: inherit; opacity: .75;
+      }
+      /* ---------- Modals ---------- */
+      .overlay {
+        position: fixed; inset: 0; background: var(--overlay); z-index: 50;
+        display: none; align-items: center; justify-content: center; padding: 16px;
+        backdrop-filter: blur(3px);
+      }
+      .overlay.show { display: flex; }
+      .modal {
+        background: var(--card); border-radius: 24px; max-width: 560px; width: 100%;
+        max-height: calc(100vh - 40px); overflow-y: auto; padding: 30px 26px 26px;
+        box-shadow: 0 30px 80px rgba(0,0,0,.35); position: relative;
+        border: 2px solid var(--line);
+        animation: pop .25s ease;
+      }
+      @keyframes pop { from { transform: scale(.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+      .modal .m-heart { text-align: center; font-size: 40px; color: var(--rose); line-height: 1; }
+      .modal .m-date { text-align: center; font-weight: 800; color: var(--ink-soft); margin-top: 8px; text-transform: capitalize; font-size: 15px; }
+      .modal .m-tag {
+        text-align: center; font-family: "Playfair Display", Georgia, serif; font-style: italic;
+        font-size: 24px; color: var(--rose-deep); margin: 6px 0 14px;
+      }
+      .modal .m-text { font-size: 17.5px; line-height: 1.65; white-space: pre-wrap; }
+      .modal .m-sign {
+        margin-top: 20px; text-align: right; font-family: "Playfair Display", Georgia, serif;
+        font-style: italic; font-size: 18px; color: var(--rose-deep);
+      }
+      .modal .m-close, .btn-rose {
+        display: block; margin: 24px auto 0; background: var(--rose); color: #fff; border: none;
+        border-radius: 999px; padding: 12px 30px; font-size: 16px; font-weight: 800; cursor: pointer;
+        font-family: inherit; box-shadow: var(--shadow); min-height: 44px;
+      }
+      .modal .m-close:hover, .btn-rose:hover { background: var(--rose-deep); }
+      .modal h2 {
+        font-family: "Playfair Display", Georgia, serif; text-align: center; margin: 8px 0 10px;
+        font-size: 30px; color: var(--rose-dark);
+      }
+      .modal .m-body { font-size: 16.5px; line-height: 1.6; text-align: center; }
+      /* ---------- Lock screen ---------- */
+      #lockScreen { z-index: 80; background: var(--overlay); }
+      #lockScreen .modal { text-align: center; }
+      .lock-icon { font-size: 54px; line-height: 1; }
+      #lockScreen input {
+        width: 100%; padding: 12px 16px; font-size: 17px; border-radius: 12px; margin-top: 16px;
+        border: 2px solid var(--line); background: var(--bg); color: var(--ink); font-family: inherit;
+        text-align: center;
+      }
+      #lockScreen input:focus { outline: none; border-color: var(--rose); }
+      .lock-error { color: var(--rose-deep); font-weight: 700; min-height: 24px; margin-top: 10px; font-size: 15px; }
+      /* ---------- Heart burst ---------- */
+      .burst-heart { position: fixed; z-index: 90; pointer-events: none; color: var(--rose); line-height: 1; animation: burst 1.1s ease-out forwards; }
+      @keyframes burst {
+        0% { transform: translate(0,0) scale(.6); opacity: 1; }
+        100% { transform: translate(var(--dx), var(--dy)) scale(1.3) rotate(var(--rot)); opacity: 0; }
+      }
+      /* ---------- Edit view ---------- */
+      #editView { display: none; }
+      #editView.show { display: block; }
+      .edit-head { text-align: center; margin-bottom: 8px; }
+      .edit-head h2 { font-family: "Playfair Display", Georgia, serif; color: var(--rose-dark); font-size: 32px; margin: 10px 0 4px; }
+      .edit-note { color: var(--ink-soft); font-size: 14.5px; max-width: 640px; margin: 0 auto; text-align: center; line-height: 1.55; }
+      .edit-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 20px 0 6px; }
+      .btn-ghost {
+        background: var(--card); color: var(--rose-deep); border: 2px solid var(--rose);
+        border-radius: 999px; padding: 10px 20px; font-weight: 800; cursor: pointer; font-family: inherit;
+        font-size: 15px; min-height: 44px;
+      }
+      .edit-card {
+        background: var(--card); border: 2px solid var(--line); border-radius: 16px;
+        padding: 16px; margin-top: 14px; box-shadow: var(--shadow);
+      }
+      .edit-card .ec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+      .edit-card .ec-num { font-family: "Playfair Display", Georgia, serif; font-weight: 800; font-size: 20px; color: var(--rose-deep); }
+      .edit-card .ec-date { color: var(--ink-soft); font-size: 13.5px; font-weight: 700; text-transform: capitalize; }
+      .edit-card .ec-opened { font-size: 12.5px; font-weight: 800; color: var(--rose); }
+      .edit-card label { display: block; font-size: 13px; font-weight: 800; color: var(--ink-soft); margin: 12px 0 5px; }
+      .edit-card input[type="text"], .edit-card textarea {
+        width: 100%; border: 2px solid var(--line); border-radius: 10px; padding: 10px 12px;
+        font-family: inherit; font-size: 15.5px; color: var(--ink); background: var(--bg); line-height: 1.5;
+      }
+      .edit-card textarea { min-height: 120px; resize: vertical; }
+      .edit-card input:focus, .edit-card textarea:focus { outline: none; border-color: var(--rose); }
+      .toast {
+        position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(80px);
+        background: var(--rose-dark); color: #fff; padding: 12px 22px; border-radius: 999px;
+        font-weight: 800; font-size: 15px; z-index: 95; opacity: 0; transition: all .3s ease;
+        box-shadow: var(--shadow); max-width: calc(100vw - 32px); text-align: center;
+      }
+      .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    </style>
+  </head>
+  <body>
+    <div id="hearts-bg" aria-hidden="true"></div>
+
+    <div class="wrap" id="calendarView">
+      <header class="hero">
+        <span class="big-heart" aria-hidden="true">♥</span>
+        <h1>Pour Julie</h1>
+        <p class="sub">Un calendrier de l'Avent, du 1<sup>er</sup> décembre au 6 janvier — une porte, un compliment, chaque jour, jusqu'à ce que je sois là.</p>
+        <div><span class="countdown" id="countdown">…</span></div>
+      </header>
+
+      <div class="progress">
+        <div class="label" id="progressLabel">0 porte ouverte sur 37</div>
+        <div class="hearts-row" id="progressHearts" aria-hidden="true"></div>
+      </div>
+      <p class="hint">Touche une porte pour l'ouvrir. Une seule par jour, ma belle — les portes des jours passés restent ouvertes, pour relire tout ce que tu veux. ♥</p>
+
+      <div class="grid" id="doorGrid"></div>
+
+      <footer>
+        <div class="sign">— ton Canadien, qui t'aime tellement</div>
+        <div style="margin-top:6px;">Fait avec ♥ au Canada, pour la France.</div>
+        <button class="ethan-link" id="ethanLink" type="button">Ethan&nbsp;? C'est par ici.</button>
+      </footer>
+    </div>
+
+    <!-- Edit view (Ethan only) -->
+    <div class="wrap" id="editView">
+      <div class="edit-head">
+        <span style="font-size:34px;color:var(--rose);">♥</span>
+        <h2>Les portes — mode Ethan</h2>
+        <p class="edit-note">Ici tu peux réécrire le titre et le texte de chaque porte, même celles qu'elle n'a pas encore ouvertes. Les modifications s'appliquent tout de suite dans le calendrier sur cet appareil. Pour les rendre permanentes sur le site hébergé, télécharge le fichier <strong>doors.json</strong> et remplace celui qui se trouve à côté de index.html, puis republie.</p>
+      </div>
+      <div class="edit-actions">
+        <button class="btn-rose" id="downloadJson" type="button" style="margin:0;">Télécharger doors.json</button>
+        <button class="btn-ghost" id="copyJson" type="button">Copier le JSON</button>
+        <button class="btn-ghost" id="backToCalendar" type="button">Retour au calendrier</button>
+      </div>
+      <div id="editList"></div>
+      <div class="edit-actions">
+        <button class="btn-ghost" id="resetOpened" type="button">Réinitialiser les portes ouvertes (cet appareil)</button>
+      </div>
+    </div>
+
+    <!-- Compliment modal -->
+    <div class="overlay" id="doorModal" role="dialog" aria-modal="true">
+      <div class="modal">
+        <div class="m-heart" aria-hidden="true">♥</div>
+        <div class="m-date" id="mDate"></div>
+        <div class="m-tag" id="mTag"></div>
+        <div class="m-text" id="mText"></div>
+        <div class="m-sign">— ton Canadien, qui t'aime tellement</div>
+        <button class="m-close" id="mClose" type="button">Je garde ça précieusement ♥</button>
+      </div>
+    </div>
+
+    <!-- Scold modal -->
+    <div class="overlay" id="scoldModal" role="dialog" aria-modal="true">
+      <div class="modal">
+        <div class="m-heart" aria-hidden="true">🫵</div>
+        <h2>Tsk tsk tsk…</h2>
+        <p class="m-body">Non non non, ma belle. On ne triche pas avec Noël !<br /><br />
+        Cette porte, c'est pour <strong id="scoldDate"></strong> — pas avant. Le calendrier a tout vu, il voit tout, et il rapporte tout à ton Canadien. 👀<br /><br />
+        Conséquence officielle de cette petite tentative : le calendrier se verrouille. Pour le rouvrir, il faudra demander le mot de passe à ton Canadien. Il t'aime tellement qu'il te le donnera… peut-être après un petit sermon. ♥</p>
+        <button class="m-close" id="scoldClose" type="button">Pardon… je vais demander le mot de passe</button>
+      </div>
+    </div>
+
+    <!-- Lock screen -->
+    <div class="overlay" id="lockScreen" role="dialog" aria-modal="true">
+      <div class="modal">
+        <div class="lock-icon" aria-hidden="true">🔒♥</div>
+        <h2>Calendrier verrouillé</h2>
+        <p class="m-body">Quelqu'un a essayé d'ouvrir une porte avant son jour… le calendrier s'est refermé, par précaution et par principe.<br /><br />
+        Demande le mot de passe à <strong>ton Canadien</strong> — il est le seul à l'avoir. Entre-le ici et tout redevient comme avant, portes ouvertes comprises.</p>
+        <form id="lockForm">
+          <input type="password" id="lockInput" placeholder="Le mot de passe…" autocomplete="off" />
+          <div class="lock-error" id="lockError"></div>
+          <button class="btn-rose" type="submit" style="margin-top:6px;">Déverrouiller ♥</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Ethan gate -->
+    <div class="overlay" id="gateModal" role="dialog" aria-modal="true">
+      <div class="modal">
+        <div class="m-heart" aria-hidden="true">♥</div>
+        <h2>Réservé à Ethan</h2>
+        <p class="m-body">Mot de passe, Canadien ?</p>
+        <form id="gateForm">
+          <input type="password" id="gateInput" placeholder="Le mot de passe…" autocomplete="off" style="width:100%;padding:12px 16px;font-size:17px;border-radius:12px;margin-top:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;text-align:center;" />
+          <div class="lock-error" id="gateError"></div>
+          <button class="btn-rose" type="submit" style="margin-top:6px;">Entrer</button>
+          <button class="btn-ghost" type="button" id="gateCancel" style="display:block;margin:12px auto 0;">Annuler</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      "use strict";
+      var PASSWORD = "allenrules";
+      var STORAGE_KEY = "advent-julie-v1";
+      var SIGN_OFF = "— ton Canadien, qui t'aime tellement";
+
+      var FALLBACK_DOORS = [
+        { n: 1, date: "2026-12-01", tag: "Le commencement", text: "Door one, ma belle. From today until January 6th, there is a little piece of me waiting for you every single morning. Thirty-seven doors, thirty-seven reminders. By the last one, I will have crossed an ocean for you. Actually, I would cross it for a lot less than 37 compliments." },
+        { n: 2, date: "2026-12-02", tag: "La plus intelligente", text: "Today's compliment is for your brain. You are studying constitutional law in a second language of pure stubbornness, preparing to represent your entire country, and you make it look normal. Julie, you are the smartest person I know, and it is not particularly close." },
+        { n: 3, date: "2026-12-03", tag: "Ton rire", text: "Your laugh. That is the whole compliment. It is my favourite sound in the world, it fixes bad days from 6,000 kilometres away, and I have caught myself smiling at my phone like an idiot in public because of it. No regrets." },
+        { n: 4, date: "2026-12-04", tag: "Un aveu", text: "Confession: I have started saying «quoi» in my head with your accent. It is too late for me. You have colonized one Canadian brain, which, historically speaking, is a pretty impressive reversal. I surrender completely. No peace treaty needed." },
+        { n: 5, date: "2026-12-05", tag: "Ton cœur", text: "You are kind in the way that actually costs something. You remember everyone's details, you show up for your family, you carry people's worries like they were your own. The world is softer because you are in it, and I get to be close to it. Lucky me." },
+        { n: 6, date: "2026-12-06", tag: "Presque là", text: "Eleven days until I get on that plane. I have checked the flight time roughly four hundred times, as if it might move closer out of sympathy. It has not. So I will just say it here instead: tu me manques, and very soon, I will not have to say it by message." },
+        { n: 7, date: "2026-12-07", tag: "La détermination", text: "Most people talk about big dreams. You are quietly, daily, actually doing yours, one article of the Constitution at a time. When you pass this concours, and you will, France is getting someone extraordinary. I knew it before the examiners will." },
+        { n: 8, date: "2026-12-08", tag: "Un fait scientifique", text: "Scientific fact: you are beautiful. This has been peer-reviewed by one Canadian researcher over many months of careful observation, including the just-woke-up data and the post-climbing data. The results are consistent. The researcher is biased but the data is the data." },
+        { n: 9, date: "2026-12-09", tag: "Huit jours", text: "Eight days. My suitcase is not packed, my French is only slightly less embarrassing than last year, and my heart is already at Charles de Gaulle waiting at arrivals. The rest of me catches up on the 17th." },
+        { n: 10, date: "2026-12-10", tag: "Ta voix", text: "One week from today I fly. Until then, your voice notes are carrying me. You could read me the tax code and I would listen twice. Actually please do not test this. Read me anything else. Read me the menu of a restaurant we will never go to. I am there." },
+        { n: 11, date: "2026-12-11", tag: "L'entraînement", text: "I have been training for French winter by standing outside in Canadian winter and thinking of you. This is not effective training, it is just cold. But suffering builds character, and I intend to arrive in Paris as a man of tremendous character and slightly frozen ears." },
+        { n: 12, date: "2026-12-12", tag: "Ton sourire", text: "Your smile does something unfair to my productivity. One photo from you and a whole afternoon of work becomes an afternoon of looking at the photo. My employer does not know you, but you are single-handedly a measurable economic event in Canada." },
+        { n: 13, date: "2026-12-13", tag: "Quatre jours", text: "Four days. I keep imagining the airport moment. I have rehearsed being cool about it. I will not be cool about it. There will be an undignified speed-walk. Possibly a jog. History will judge the jog kindly, because it ends with you." },
+        { n: 14, date: "2026-12-14", tag: "Merci", text: "A serious one today. Thank you for choosing this, us, across an ocean and six time zones, on the days it is easy and especially on the days it is not. Long distance is not the romantic part. You are the romantic part. The distance is just the paperwork." },
+        { n: 15, date: "2026-12-15", tag: "Deux jours", text: "Two days until the plane. Somewhere in France there is a girl who has no idea how much pacing is happening in a house in Kanata right now. Julie: it is a lot of pacing. The floorboards have filed a complaint." },
+        { n: 16, date: "2026-12-16", tag: "Demain", text: "Tomorrow. TOMORROW. Sleep well tonight, mon amour, because tomorrow your Canadian gets on a plane, and the next time you open one of these doors, I will be close enough that the calendar becomes a countdown of days together instead of days apart." },
+        { n: 17, date: "2026-12-17", tag: "Le départ ✈", text: "Right now, as you read this, I am somewhere over the Atlantic, in seat 45C, watching the little plane icon crawl toward you. I have thought about this flight for months. Merry almost-Christmas, Julie. Your gift is 6' of Canadian, arriving 06:10 tomorrow. No receipt, no returns." },
+        { n: 18, date: "2026-12-18", tag: "Paris, jour 1", text: "Bonjour, Paris. Bonjour, you. I landed this morning and the whole city looks better than the postcards because you are standing in it. First full day together: I do not care what we do. Bakery, street, rain, shine. You are the itinerary." },
+        { n: 19, date: "2026-12-19", tag: "Ce soir", text: "Tonight I get to sit across a table from you in Paris, in an actual restaurant, like a normal couple who do not live on different continents. I have imagined this dinner an embarrassing number of times. Order whatever makes you happiest. Watching you enjoy food is a top-five view in this city, and I have seen the tower." },
+        { n: 20, date: "2026-12-20", tag: "Paris avec toi", text: "Paris tip for tourists: the city is fine. Paris tip from me: everything in it is better within arm's reach of Julie. The museums should simply exhibit you walking through them. I would buy the ticket. I have bought the ticket. It was called a plane." },
+        { n: 21, date: "2026-12-21", tag: "Main dans la main", text: "A small compliment today for a small thing that is not small: holding your hand. Six time zones of messages and calls, and it turns out the best technology was invented a very long time ago. No more letting go at the end of the day. Well. Except to sleep. And even then, reluctantly." },
+        { n: 22, date: "2026-12-22", tag: "Versailles", text: "Today we walk through Versailles, where kings built a palace to show off. Amateurs. They had gold ceilings; I have you on my arm in the Hall of Mirrors, which means the most valuable thing in the building arrived by train this morning. Louis XIV sends his regards and his jealousy." },
+        { n: 23, date: "2026-12-23", tag: "Direction Poitiers 🚂", text: "Today we ride to Poitiers, to your family, to your home ground. Thank you for bringing me into the real parts of your life, not just the postcard ones. Meeting the people who made you is not a formality for me. It is the main event with better food." },
+        { n: 24, date: "2026-12-24", tag: "La veille de Noël", text: "Christmas Eve: climbing this morning, your maman's table tonight. Two things. One, if I fall off the wall, catch my dignity, it is fragile. Two, being welcomed into your family's Christmas is the biggest gift of my year, and it is not even Christmas yet. Joyeux Noël, ma belle. I am exactly where I want to be." },
+        { n: 25, date: "2026-12-25", tag: "Joyeux Noël 🎄", text: "Joyeux Noël, Julie. The big door, for the big day. Here is the truth I have been saving: I have had wonderful Christmases in Canada, with snow and family and all of it. But I have never spent one single Christmas counting myself lucky every hour of the day, and that is what today is, because today I am with you, in your home, at your table, inside the life you grew up in. You are not a part of my Christmas this year. You are the reason it feels like one. Je t'aime, aujourd'hui et tous les autres jours aussi. Merry Christmas, mon amour." },
+        { n: 26, date: "2026-12-26", tag: "Chez mamie", text: "Today, your grandma's. I want you to know I see where you come from, the warmth in your family did not appear from nowhere, it was handed down like a recipe. Watching you with the people who raised you is one of my favourite things in France. Also, I am told grandmothers feed guests without mercy, and I have made my peace with it." },
+        { n: 27, date: "2026-12-27", tag: "L'anniversaire de papa", text: "Your papa's birthday today, the whole family together. A compliment for the daughter he raised: you honour your family in everything you do, your ambitions included. He should be proud. I am a biased outsider and even I can see it clearly. Wish him a happy birthday from the Canadian. Then tell him the Canadian said his daughter is extraordinary, in French, so it counts double." },
+        { n: 28, date: "2026-12-28", tag: "Retour à Paris 🚂", text: "Back to Paris tonight, just us again. Poitiers gave me your past; Paris gives me your present; and somewhere in a train seat next to you, watching France go dark outside the window, is exactly my favourite place on Earth. I checked. It is this one." },
+        { n: 29, date: "2026-12-29", tag: "Les Catacombes 💀", text: "Today we descend into the Catacombs, an empire of the dead, six million Parisians and not one of them as alive as you. If I get spooked I will hold your hand and claim it was romance. It is always romance. The skulls are just witnesses." },
+        { n: 30, date: "2026-12-30", tag: "Avant le grand soir", text: "Tomorrow is New Year's Eve, so today is for the quiet compliment: this trip is flying, and I am not ready, and I am also not sad yet, because you are right here. Whatever we do today, a market, a street, a warm drink, I am storing it up like provisions. You are my favourite place to be in any weather." },
+        { n: 31, date: "2026-12-31", tag: "Bonne année ✨", text: "New Year's Eve in Paris, dinner in Montmartre, then the steps of Sacré-Cœur at midnight. Julie: a year ago I could not have imagined this exact night. When the clock turns, I get to start a brand new year standing next to the person I spent the old one missing. Make a wish at midnight. I will be busy thanking mine for coming true early." },
+        { n: 32, date: "2027-01-01", tag: "Direction Annecy 🚂", text: "Bonne année, mon amour. January 1st, a train to Annecy, mountains and a lake and you in the window seat of my whole life. New year resolution, one item only: more days like the last fifteen. I intend to keep this resolution with unreasonable dedication." },
+        { n: 33, date: "2027-01-02", tag: "Annecy", text: "Annecy is showing off today, the lake, the old town, the mountains posing behind everything. Fine. Beautiful. And still, the best view remains you, slightly cold, probably stealing my warmth, completely unbothered. Take it. It was always yours. The warmth and everything else." },
+        { n: 34, date: "2027-01-03", tag: "Dernier jour à Annecy", text: "Last day in Annecy. A compliment for your travel style: you do not rush beauty. You stop, you look, you taste, you laugh in the middle of streets. Travelling with you taught me that a place is not a checklist. It is a person you are with, plus scenery. Mostly the person." },
+        { n: 35, date: "2027-01-04", tag: "Retour à Paris 🚂", text: "Back to Paris today. Two doors left after this one, and I refuse to spend them being sad early. So instead: thank you for this trip, for your family, your city, your patience with my French, and for being even better in person than the version I fell for from 6,000 kilometres away. That version had a very high bar. You cleared it in the arrivals hall." },
+        { n: 36, date: "2027-01-05", tag: "Le dernier jour plein", text: "Last full day. Let us spend it slowly and on purpose. Whatever we do, I want you to hear this plainly, in writing, where you can reread it in February when I am far: this was the best trip of my life, and it was not close, and it was not the places. C'était toi. It was always going to be you." },
+        { n: 37, date: "2027-01-06", tag: "Pas un au revoir 🤍", text: "The last door, and I am not wasting it on goodbye, because this is not one. Today I fly home, and yes, my heart is doing the thing. But listen to your Canadian: distance got beaten once, thoroughly, for three weeks, and it will be beaten again. Until then you have 37 doors of evidence that you are loved, out loud, on purpose, by a man who is already planning his way back. This calendar is over. Us is not. Je t'aime, Julie. À bientôt, jamais adieu. — ton Canadien, qui t'aime tellement, et qui revient." }
+      ];
+
+      var doors = FALLBACK_DOORS.slice();
+      var state = loadState();
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            return {
+              opened: Array.isArray(parsed.opened) ? parsed.opened : [],
+              locked: !!parsed.locked
+            };
+          }
+        } catch (e) {}
+        return { opened: [], locked: false };
+      }
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function pad(n) { return (n < 10 ? "0" : "") + n; }
+      function todayLocal() {
+        var d = new Date();
+        return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+      }
+      function parseDate(s) {
+        var p = s.split("-");
+        return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+      }
+      var fmtShort = new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", month: "short" });
+      var fmtLong = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+      function el(id) { return document.getElementById(id); }
+
+      function updateCountdown() {
+        var t = todayLocal();
+        var cd = el("countdown");
+        if (t < "2026-12-17") {
+          var ms = parseDate("2026-12-17") - parseDate(t);
+          var days = Math.round(ms / 86400000);
+          cd.textContent = "✈ Ton Canadien arrive dans " + days + (days === 1 ? " jour" : " jours") + " ♥";
+        } else if (t <= "2027-01-06") {
+          cd.textContent = "♥ Ton Canadien est en France ♥";
+        } else {
+          cd.textContent = "Merci d'avoir ouvert chaque porte, mon amour ♥";
+        }
+      }
+
+      function updateProgress() {
+        var count = state.opened.length;
+        el("progressLabel").textContent = count + (count === 1 ? " porte ouverte" : " portes ouvertes") + " sur 37";
+        var html = "";
+        for (var i = 1; i <= 37; i++) {
+          html += '<span class="' + (state.opened.indexOf(i) !== -1 ? "on" : "off") + '">♥</span>';
+        }
+        el("progressHearts").innerHTML = html;
+      }
+
+      function renderGrid() {
+        var grid = el("doorGrid");
+        grid.innerHTML = "";
+        doors.forEach(function (door) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "door" + (state.opened.indexOf(door.n) !== -1 ? " opened" : "");
+          b.setAttribute("aria-label", "Porte " + door.n + ", " + fmtLong.format(parseDate(door.date)));
+          b.innerHTML = '<span class="num">' + door.n + '</span>' +
+            '<span class="when">' + fmtShort.format(parseDate(door.date)) + '</span>' +
+            '<span class="heart">' + (state.opened.indexOf(door.n) !== -1 ? "♥" : "♡") + '</span>';
+          b.addEventListener("click", function () { onDoorTap(door, b); });
+          grid.appendChild(b);
+        });
+      }
+
+      function heartBurst(x, y, count) {
+        for (var i = 0; i < (count || 14); i++) {
+          var s = document.createElement("span");
+          s.className = "burst-heart";
+          s.textContent = i % 3 === 0 ? "💗" : "♥";
+          var angle = Math.random() * Math.PI * 2;
+          var dist = 70 + Math.random() * 130;
+          s.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+          s.style.setProperty("--dy", (Math.sin(angle) * dist - 40) + "px");
+          s.style.setProperty("--rot", (Math.random() * 70 - 35) + "deg");
+          s.style.left = x + "px";
+          s.style.top = y + "px";
+          s.style.fontSize = (14 + Math.random() * 18) + "px";
+          document.body.appendChild(s);
+          (function (node) { setTimeout(function () { node.remove(); }, 1200); })(s);
+        }
+      }
+
+      function onDoorTap(door, btn) {
+        if (state.locked) { showLock(); return; }
+        if (door.date <= todayLocal()) {
+          openDoor(door);
+        } else {
+          btn.classList.remove("shake");
+          void btn.offsetWidth;
+          btn.classList.add("shake");
+          el("scoldDate").textContent = fmtLong.format(parseDate(door.date));
+          setTimeout(function () { el("scoldModal").classList.add("show"); }, 450);
+        }
+      }
+
+      function openDoor(door) {
+        var firstOpen = state.opened.indexOf(door.n) === -1;
+        if (firstOpen) {
+          state.opened.push(door.n);
+          saveState();
+          renderGrid();
+          updateProgress();
+        }
+        el("mDate").textContent = fmtLong.format(parseDate(door.date));
+        el("mTag").textContent = "« " + door.tag + " »";
+        el("mText").textContent = door.text;
+        el("doorModal").classList.add("show");
+        if (firstOpen) {
+          setTimeout(function () {
+            heartBurst(window.innerWidth / 2, window.innerHeight / 2, 18);
+          }, 120);
+        }
+      }
+
+      /* ---------- Lock ---------- */
+      var wrongMessages = [
+        "Hmm, non. Ce n'est pas ça, ma belle. Essaie encore… ou demande à ton Canadien. ♥",
+        "Toujours pas. Le calendrier est têtu. Ton Canadien, lui, attend ton message. 👀",
+        "Non. Indice : ce n'est pas « pardon », même dit très gentiment.",
+        "Raté ! Le mot de passe se demande à un certain Canadien qui t'aime tellement…"
+      ];
+      var wrongCount = 0;
+      function showLock() {
+        el("lockScreen").classList.add("show");
+        setTimeout(function () { el("lockInput").focus(); }, 80);
+      }
+      function hideLock() { el("lockScreen").classList.remove("show"); }
+
+      el("scoldClose").addEventListener("click", function () {
+        el("scoldModal").classList.remove("show");
+        state.locked = true;
+        saveState();
+        showLock();
+      });
+      el("mClose").addEventListener("click", function () {
+        el("doorModal").classList.remove("show");
+      });
+      el("lockForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var val = el("lockInput").value.trim().toLowerCase();
+        if (val === PASSWORD) {
+          state.locked = false;
+          saveState();
+          el("lockInput").value = "";
+          el("lockError").textContent = "";
+          hideLock();
+          heartBurst(window.innerWidth / 2, window.innerHeight / 2, 22);
+          toast("Calendrier déverrouillé. Sage décision de demander. ♥");
+        } else {
+          el("lockError").textContent = wrongMessages[wrongCount % wrongMessages.length];
+          wrongCount++;
+          el("lockInput").select();
+        }
+      });
+
+      /* ---------- Floating hearts background ---------- */
+      (function () {
+        var bg = el("hearts-bg");
+        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var n = reduce ? 6 : 16;
+        for (var i = 0; i < n; i++) {
+          var s = document.createElement("span");
+          s.textContent = i % 4 === 0 ? "💕" : "♥";
+          s.style.left = Math.random() * 100 + "vw";
+          s.style.fontSize = (12 + Math.random() * 22) + "px";
+          s.style.animationDuration = (11 + Math.random() * 14) + "s";
+          s.style.animationDelay = (-Math.random() * 20) + "s";
+          bg.appendChild(s);
+        }
+      })();
+
+      /* ---------- Toast ---------- */
+      var toastTimer = null;
+      function toast(msg) {
+        var t = el("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove("show"); }, 3200);
+      }
+
+      /* ---------- Edit view (Ethan) ---------- */
+      el("ethanLink").addEventListener("click", function () {
+        el("gateError").textContent = "";
+        el("gateInput").value = "";
+        el("gateModal").classList.add("show");
+        setTimeout(function () { el("gateInput").focus(); }, 80);
+      });
+      el("gateCancel").addEventListener("click", function () {
+        el("gateModal").classList.remove("show");
+      });
+      el("gateForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        if (el("gateInput").value.trim().toLowerCase() === PASSWORD) {
+          el("gateModal").classList.remove("show");
+          showEdit();
+        } else {
+          el("gateError").textContent = "Non. Seul le Canadien connaît ce mot de passe.";
+        }
+      });
+      function showEdit() {
+        renderEditList();
+        el("calendarView").style.display = "none";
+        el("editView").classList.add("show");
+        window.scrollTo(0, 0);
+      }
+      el("backToCalendar").addEventListener("click", function () {
+        el("editView").classList.remove("show");
+        el("calendarView").style.display = "";
+        renderGrid();
+        updateProgress();
+        window.scrollTo(0, 0);
+      });
+      function renderEditList() {
+        var list = el("editList");
+        list.innerHTML = "";
+        doors.forEach(function (door) {
+          var card = document.createElement("div");
+          card.className = "edit-card";
+          var opened = state.opened.indexOf(door.n) !== -1;
+          card.innerHTML =
+            '<div class="ec-head"><span class="ec-num">Porte ' + door.n + '</span>' +
+            '<span class="ec-date">' + fmtLong.format(parseDate(door.date)) + '</span>' +
+            (opened ? '<span class="ec-opened">♥ Déjà ouverte par Julie</span>' : '<span class="ec-opened" style="color:var(--ink-soft);">Pas encore ouverte</span>') +
+            '</div>' +
+            '<label>Titre (l\'étiquette)</label>' +
+            '<input type="text" data-field="tag" data-n="' + door.n + '" />' +
+            '<label>Texte du compliment</label>' +
+            '<textarea data-field="text" data-n="' + door.n + '"></textarea>';
+          card.querySelector('[data-field="tag"]').value = door.tag;
+          card.querySelector('[data-field="text"]').value = door.text;
+          list.appendChild(card);
+        });
+        list.querySelectorAll("input, textarea").forEach(function (input) {
+          input.addEventListener("input", function () {
+            var n = parseInt(input.getAttribute("data-n"), 10);
+            var field = input.getAttribute("data-field");
+            for (var i = 0; i < doors.length; i++) {
+              if (doors[i].n === n) { doors[i][field] = input.value; break; }
+            }
+          });
+        });
+      }
+      function doorsJson() {
+        return JSON.stringify(doors.map(function (d) {
+          return { n: d.n, date: d.date, tag: d.tag, text: d.text };
+        }), null, 2);
+      }
+      el("downloadJson").addEventListener("click", function () {
+        var blob = new Blob([doorsJson()], { type: "application/json" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "doors.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+        toast("doors.json téléchargé — remplace l'ancien à côté de index.html, puis republie. ♥");
+      });
+      el("copyJson").addEventListener("click", function () {
+        var done = function () { toast("JSON copié dans le presse-papiers."); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(doorsJson()).then(done, function () { toast("Copie impossible ici — utilise le téléchargement."); });
+        } else { toast("Copie impossible ici — utilise le téléchargement."); }
+      });
+      el("resetOpened").addEventListener("click", function () {
+        state.opened = [];
+        saveState();
+        renderEditList();
+        toast("Portes ouvertes réinitialisées sur cet appareil.");
+      });
+
+      /* ---------- Data loading: doors.json first, embedded fallback otherwise ---------- */
+      function normalizeDoors(data) {
+        var arr = Array.isArray(data) ? data : (data && Array.isArray(data.doors) ? data.doors : null);
+        if (!arr || arr.length !== 37) return null;
+        var out = [];
+        for (var i = 0; i < arr.length; i++) {
+          var d = arr[i];
+          if (!d || typeof d.date !== "string" || typeof d.tag !== "string" || typeof d.text !== "string") return null;
+          out.push({ n: typeof d.n === "number" ? d.n : i + 1, date: d.date, tag: d.tag, text: d.text });
+        }
+        out.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+        out.forEach(function (d, i) { d.n = i + 1; });
+        return out;
+      }
+      function init() {
+        updateCountdown();
+        renderGrid();
+        updateProgress();
+        if (state.locked) showLock();
+      }
+      function tryFetch(url) {
+        return fetch(url, { cache: "no-store" }).then(function (r) {
+          if (!r.ok) throw new Error("not ok");
+          return r.json();
+        });
+      }
+      tryFetch("doors.json")
+        .catch(function () { return tryFetch("data:application/json;base64,WwogIHsKICAgICJuIjogMSwKICAgICJkYXRlIjogIjIwMjYtMTItMDEiLAogICAgInRhZyI6ICJMZSBjb21tZW5jZW1lbnQiLAogICAgInRleHQiOiAiRG9vciBvbmUsIG1hIGJlbGxlLiBGcm9tIHRvZGF5IHVudGlsIEphbnVhcnkgNnRoLCB0aGVyZSBpcyBhIGxpdHRsZSBwaWVjZSBvZiBtZSB3YWl0aW5nIGZvciB5b3UgZXZlcnkgc2luZ2xlIG1vcm5pbmcuIFRoaXJ0eS1zZXZlbiBkb29ycywgdGhpcnR5LXNldmVuIHJlbWluZGVycy4gQnkgdGhlIGxhc3Qgb25lLCBJIHdpbGwgaGF2ZSBjcm9zc2VkIGFuIG9jZWFuIGZvciB5b3UuIEFjdHVhbGx5LCBJIHdvdWxkIGNyb3NzIGl0IGZvciBhIGxvdCBsZXNzIHRoYW4gMzcgY29tcGxpbWVudHMuIgogIH0sCiAgewogICAgIm4iOiAyLAogICAgImRhdGUiOiAiMjAyNi0xMi0wMiIsCiAgICAidGFnIjogIkxhIHBsdXMgaW50ZWxsaWdlbnRlIiwKICAgICJ0ZXh0IjogIlRvZGF5J3MgY29tcGxpbWVudCBpcyBmb3IgeW91ciBicmFpbi4gWW91IGFyZSBzdHVkeWluZyBjb25zdGl0dXRpb25hbCBsYXcgaW4gYSBzZWNvbmQgbGFuZ3VhZ2Ugb2YgcHVyZSBzdHViYm9ybm5lc3MsIHByZXBhcmluZyB0byByZXByZXNlbnQgeW91ciBlbnRpcmUgY291bnRyeSwgYW5kIHlvdSBtYWtlIGl0IGxvb2sgbm9ybWFsLiBKdWxpZSwgeW91IGFyZSB0aGUgc21hcnRlc3QgcGVyc29uIEkga25vdywgYW5kIGl0IGlzIG5vdCBwYXJ0aWN1bGFybHkgY2xvc2UuIgogIH0sCiAgewogICAgIm4iOiAzLAogICAgImRhdGUiOiAiMjAyNi0xMi0wMyIsCiAgICAidGFnIjogIlRvbiByaXJlIiwKICAgICJ0ZXh0IjogIllvdXIgbGF1Z2guIFRoYXQgaXMgdGhlIHdob2xlIGNvbXBsaW1lbnQuIEl0IGlzIG15IGZhdm91cml0ZSBzb3VuZCBpbiB0aGUgd29ybGQsIGl0IGZpeGVzIGJhZCBkYXlzIGZyb20gNiwwMDAga2lsb21ldHJlcyBhd2F5LCBhbmQgSSBoYXZlIGNhdWdodCBteXNlbGYgc21pbGluZyBhdCBteSBwaG9uZSBsaWtlIGFuIGlkaW90IGluIHB1YmxpYyBiZWNhdXNlIG9mIGl0LiBObyByZWdyZXRzLiIKICB9LAogIHsKICAgICJuIjogNCwKICAgICJkYXRlIjogIjIwMjYtMTItMDQiLAogICAgInRhZyI6ICJVbiBhdmV1IiwKICAgICJ0ZXh0IjogIkNvbmZlc3Npb246IEkgaGF2ZSBzdGFydGVkIHNheWluZyDCq3F1b2nCuyBpbiBteSBoZWFkIHdpdGggeW91ciBhY2NlbnQuIEl0IGlzIHRvbyBsYXRlIGZvciBtZS4gWW91IGhhdmUgY29sb25pemVkIG9uZSBDYW5hZGlhbiBicmFpbiwgd2hpY2gsIGhpc3RvcmljYWxseSBzcGVha2luZywgaXMgYSBwcmV0dHkgaW1wcmVzc2l2ZSByZXZlcnNhbC4gSSBzdXJyZW5kZXIgY29tcGxldGVseS4gTm8gcGVhY2UgdHJlYXR5IG5lZWRlZC4iCiAgfSwKICB7CiAgICAibiI6IDUsCiAgICAiZGF0ZSI6ICIyMDI2LTEyLTA1IiwKICAgICJ0YWciOiAiVG9uIGPFk3VyIiwKICAgICJ0ZXh0IjogIllvdSBhcmUga2luZCBpbiB0aGUgd2F5IHRoYXQgYWN0dWFsbHkgY29zdHMgc29tZXRoaW5nLiBZb3UgcmVtZW1iZXIgZXZlcnlvbmUncyBkZXRhaWxzLCB5b3Ugc2hvdyB1cCBmb3IgeW91ciBmYW1pbHksIHlvdSBjYXJyeSBwZW9wbGUncyB3b3JyaWVzIGxpa2UgdGhleSB3ZXJlIHlvdXIgb3duLiBUaGUgd29ybGQgaXMgc29mdGVyIGJlY2F1c2UgeW91IGFyZSBpbiBpdCwgYW5kIEkgZ2V0IHRvIGJlIGNsb3NlIHRvIGl0LiBMdWNreSBtZS4iCiAgfSwKICB7CiAgICAibiI6IDYsCiAgICAiZGF0ZSI6ICIyMDI2LTEyLTA2IiwKICAgICJ0YWciOiAiUHJlc3F1ZSBsw6AiLAogICAgInRleHQiOiAiRWxldmVuIGRheXMgdW50aWwgSSBnZXQgb24gdGhhdCBwbGFuZS4gSSBoYXZlIGNoZWNrZWQgdGhlIGZsaWdodCB0aW1lIHJvdWdobHkgZm91ciBodW5kcmVkIHRpbWVzLCBhcyBpZiBpdCBtaWdodCBtb3ZlIGNsb3NlciBvdXQgb2Ygc3ltcGF0aHkuIEl0IGhhcyBub3QuIFNvIEkgd2lsbCBqdXN0IHNheSBpdCBoZXJlIGluc3RlYWQ6IHR1IG1lIG1hbnF1ZXMsIGFuZCB2ZXJ5IHNvb24sIEkgd2lsbCBub3QgaGF2ZSB0byBzYXkgaXQgYnkgbWVzc2FnZS4iCiAgfSwKICB7CiAgICAibiI6IDcsCiAgICAiZGF0ZSI6ICIyMDI2LTEyLTA3IiwKICAgICJ0YWciOiAiTGEgZMOpdGVybWluYXRpb24iLAogICAgInRleHQiOiAiTW9zdCBwZW9wbGUgdGFsayBhYm91dCBiaWcgZHJlYW1zLiBZb3UgYXJlIHF1aWV0bHksIGRhaWx5LCBhY3R1YWxseSBkb2luZyB5b3Vycywgb25lIGFydGljbGUgb2YgdGhlIENvbnN0aXR1dGlvbiBhdCBhIHRpbWUuIFdoZW4geW91IHBhc3MgdGhpcyBjb25jb3VycywgYW5kIHlvdSB3aWxsLCBGcmFuY2UgaXMgZ2V0dGluZyBzb21lb25lIGV4dHJhb3JkaW5hcnkuIEkga25ldyBpdCBiZWZvcmUgdGhlIGV4YW1pbmVycyB3aWxsLiIKICB9LAogIHsKICAgICJuIjogOCwKICAgICJkYXRlIjogIjIwMjYtMTItMDgiLAogICAgInRhZyI6ICJVbiBmYWl0IHNjaWVudGlmaXF1ZSIsCiAgICAidGV4dCI6ICJTY2llbnRpZmljIGZhY3Q6IHlvdSBhcmUgYmVhdXRpZnVsLiBUaGlzIGhhcyBiZWVuIHBlZXItcmV2aWV3ZWQgYnkgb25lIENhbmFkaWFuIHJlc2VhcmNoZXIgb3ZlciBtYW55IG1vbnRocyBvZiBjYXJlZnVsIG9ic2VydmF0aW9uLCBpbmNsdWRpbmcgdGhlIGp1c3Qtd29rZS11cCBkYXRhIGFuZCB0aGUgcG9zdC1jbGltYmluZyBkYXRhLiBUaGUgcmVzdWx0cyBhcmUgY29uc2lzdGVudC4gVGhlIHJlc2VhcmNoZXIgaXMgYmlhc2VkIGJ1dCB0aGUgZGF0YSBpcyB0aGUgZGF0YS4iCiAgfSwKICB7CiAgICAibiI6IDksCiAgICAiZGF0ZSI6ICIyMDI2LTEyLTA5IiwKICAgICJ0YWciOiAiSHVpdCBqb3VycyIsCiAgICAidGV4dCI6ICJFaWdodCBkYXlzLiBNeSBzdWl0Y2FzZSBpcyBub3QgcGFja2VkLCBteSBGcmVuY2ggaXMgb25seSBzbGlnaHRseSBsZXNzIGVtYmFycmFzc2luZyB0aGFuIGxhc3QgeWVhciwgYW5kIG15IGhlYXJ0IGlzIGFscmVhZHkgYXQgQ2hhcmxlcyBkZSBHYXVsbGUgd2FpdGluZyBhdCBhcnJpdmFscy4gVGhlIHJlc3Qgb2YgbWUgY2F0Y2hlcyB1cCBvbiB0aGUgMTd0aC4iCiAgfSwKICB7CiAgICAibiI6IDEwLAogICAgImRhdGUiOiAiMjAyNi0xMi0xMCIsCiAgICAidGFnIjogIlRhIHZvaXgiLAogICAgInRleHQiOiAiT25lIHdlZWsgZnJvbSB0b2RheSBJIGZseS4gVW50aWwgdGhlbiwgeW91ciB2b2ljZSBub3RlcyBhcmUgY2FycnlpbmcgbWUuIFlvdSBjb3VsZCByZWFkIG1lIHRoZSB0YXggY29kZSBhbmQgSSB3b3VsZCBsaXN0ZW4gdHdpY2UuIEFjdHVhbGx5IHBsZWFzZSBkbyBub3QgdGVzdCB0aGlzLiBSZWFkIG1lIGFueXRoaW5nIGVsc2UuIFJlYWQgbWUgdGhlIG1lbnUgb2YgYSByZXN0YXVyYW50IHdlIHdpbGwgbmV2ZXIgZ28gdG8uIEkgYW0gdGhlcmUuIgogIH0sCiAgewogICAgIm4iOiAxMSwKICAgICJkYXRlIjogIjIwMjYtMTItMTEiLAogICAgInRhZyI6ICJMJ2VudHJhw65uZW1lbnQiLAogICAgInRleHQiOiAiSSBoYXZlIGJlZW4gdHJhaW5pbmcgZm9yIEZyZW5jaCB3aW50ZXIgYnkgc3RhbmRpbmcgb3V0c2lkZSBpbiBDYW5hZGlhbiB3aW50ZXIgYW5kIHRoaW5raW5nIG9mIHlvdS4gVGhpcyBpcyBub3QgZWZmZWN0aXZlIHRyYWluaW5nLCBpdCBpcyBqdXN0IGNvbGQuIEJ1dCBzdWZmZXJpbmcgYnVpbGRzIGNoYXJhY3RlciwgYW5kIEkgaW50ZW5kIHRvIGFycml2ZSBpbiBQYXJpcyBhcyBhIG1hbiBvZiB0cmVtZW5kb3VzIGNoYXJhY3RlciBhbmQgc2xpZ2h0bHkgZnJvemVuIGVhcnMuIgogIH0sCiAgewogICAgIm4iOiAxMiwKICAgICJkYXRlIjogIjIwMjYtMTItMTIiLAogICAgInRhZyI6ICJUb24gc291cmlyZSIsCiAgICAidGV4dCI6ICJZb3VyIHNtaWxlIGRvZXMgc29tZXRoaW5nIHVuZmFpciB0byBteSBwcm9kdWN0aXZpdHkuIE9uZSBwaG90byBmcm9tIHlvdSBhbmQgYSB3aG9sZSBhZnRlcm5vb24gb2Ygd29yayBiZWNvbWVzIGFuIGFmdGVybm9vbiBvZiBsb29raW5nIGF0IHRoZSBwaG90by4gTXkgZW1wbG95ZXIgZG9lcyBub3Qga25vdyB5b3UsIGJ1dCB5b3UgYXJlIHNpbmdsZS1oYW5kZWRseSBhIG1lYXN1cmFibGUgZWNvbm9taWMgZXZlbnQgaW4gQ2FuYWRhLiIKICB9LAogIHsKICAgICJuIjogMTMsCiAgICAiZGF0ZSI6ICIyMDI2LTEyLTEzIiwKICAgICJ0YWciOiAiUXVhdHJlIGpvdXJzIiwKICAgICJ0ZXh0IjogIkZvdXIgZGF5cy4gSSBrZWVwIGltYWdpbmluZyB0aGUgYWlycG9ydCBtb21lbnQuIEkgaGF2ZSByZWhlYXJzZWQgYmVpbmcgY29vbCBhYm91dCBpdC4gSSB3aWxsIG5vdCBiZSBjb29sIGFib3V0IGl0LiBUaGVyZSB3aWxsIGJlIGFuIHVuZGlnbmlmaWVkIHNwZWVkLXdhbGsuIFBvc3NpYmx5IGEgam9nLiBIaXN0b3J5IHdpbGwganVkZ2UgdGhlIGpvZyBraW5kbHksIGJlY2F1c2UgaXQgZW5kcyB3aXRoIHlvdS4iCiAgfSwKICB7CiAgICAibiI6IDE0LAogICAgImRhdGUiOiAiMjAyNi0xMi0xNCIsCiAgICAidGFnIjogIk1lcmNpIiwKICAgICJ0ZXh0IjogIkEgc2VyaW91cyBvbmUgdG9kYXkuIFRoYW5rIHlvdSBmb3IgY2hvb3NpbmcgdGhpcywgdXMsIGFjcm9zcyBhbiBvY2VhbiBhbmQgc2l4IHRpbWUgem9uZXMsIG9uIHRoZSBkYXlzIGl0IGlzIGVhc3kgYW5kIGVzcGVjaWFsbHkgb24gdGhlIGRheXMgaXQgaXMgbm90LiBMb25nIGRpc3RhbmNlIGlzIG5vdCB0aGUgcm9tYW50aWMgcGFydC4gWW91IGFyZSB0aGUgcm9tYW50aWMgcGFydC4gVGhlIGRpc3RhbmNlIGlzIGp1c3QgdGhlIHBhcGVyd29yay4iCiAgfSwKICB7CiAgICAibiI6IDE1LAogICAgImRhdGUiOiAiMjAyNi0xMi0xNSIsCiAgICAidGFnIjogIkRldXggam91cnMiLAogICAgInRleHQiOiAiVHdvIGRheXMgdW50aWwgdGhlIHBsYW5lLiBTb21ld2hlcmUgaW4gRnJhbmNlIHRoZXJlIGlzIGEgZ2lybCB3aG8gaGFzIG5vIGlkZWEgaG93IG11Y2ggcGFjaW5nIGlzIGhhcHBlbmluZyBpbiBhIGhvdXNlIGluIEthbmF0YSByaWdodCBub3cuIEp1bGllOiBpdCBpcyBhIGxvdCBvZiBwYWNpbmcuIFRoZSBmbG9vcmJvYXJkcyBoYXZlIGZpbGVkIGEgY29tcGxhaW50LiIKICB9LAogIHsKICAgICJuIjogMTYsCiAgICAiZGF0ZSI6ICIyMDI2LTEyLTE2IiwKICAgICJ0YWciOiAiRGVtYWluIiwKICAgICJ0ZXh0IjogIlRvbW9ycm93LiBUT01PUlJPVy4gU2xlZXAgd2VsbCB0b25pZ2h0LCBtb24gYW1vdXIsIGJlY2F1c2UgdG9tb3Jyb3cgeW91ciBDYW5hZGlhbiBnZXRzIG9uIGEgcGxhbmUsIGFuZCB0aGUgbmV4dCB0aW1lIHlvdSBvcGVuIG9uZSBvZiB0aGVzZSBkb29ycywgSSB3aWxsIGJlIGNsb3NlIGVub3VnaCB0aGF0IHRoZSBjYWxlbmRhciBiZWNvbWVzIGEgY291bnRkb3duIG9mIGRheXMgdG9nZXRoZXIgaW5zdGVhZCBvZiBkYXlzIGFwYXJ0LiIKICB9LAogIHsKICAgICJuIjogMTcsCiAgICAiZGF0ZSI6ICIyMDI2LTEyLTE3IiwKICAgICJ0YWciOiAiTGUgZMOpcGFydCDinIgiLAogICAgInRleHQiOiAiUmlnaHQgbm93LCBhcyB5b3UgcmVhZCB0aGlzLCBJIGFtIHNvbWV3aGVyZSBvdmVyIHRoZSBBdGxhbnRpYywgaW4gc2VhdCA0NUMsIHdhdGNoaW5nIHRoZSBsaXR0bGUgcGxhbmUgaWNvbiBjcmF3bCB0b3dhcmQgeW91LiBJIGhhdmUgdGhvdWdodCBhYm91dCB0aGlzIGZsaWdodCBmb3IgbW9udGhzLiBNZXJyeSBhbG1vc3QtQ2hyaXN0bWFzLCBKdWxpZS4gWW91ciBnaWZ0IGlzIDYnIG9mIENhbmFkaWFuLCBhcnJpdmluZyAwNjoxMCB0b21vcnJvdy4gTm8gcmVjZWlwdCwgbm8gcmV0dXJucy4iCiAgfSwKICB7CiAgICAibiI6IDE4LAogICAgImRhdGUiOiAiMjAyNi0xMi0xOCIsCiAgICAidGFnIjogIlBhcmlzLCBqb3VyIDEiLAogICAgInRleHQiOiAiQm9uam91ciwgUGFyaXMuIEJvbmpvdXIsIHlvdS4gSSBsYW5kZWQgdGhpcyBtb3JuaW5nIGFuZCB0aGUgd2hvbGUgY2l0eSBsb29rcyBiZXR0ZXIgdGhhbiB0aGUgcG9zdGNhcmRzIGJlY2F1c2UgeW91IGFyZSBzdGFuZGluZyBpbiBpdC4gRmlyc3QgZnVsbCBkYXkgdG9nZXRoZXI6IEkgZG8gbm90IGNhcmUgd2hhdCB3ZSBkby4gQmFrZXJ5LCBzdHJlZXQsIHJhaW4sIHNoaW5lLiBZb3UgYXJlIHRoZSBpdGluZXJhcnkuIgogIH0sCiAgewogICAgIm4iOiAxOSwKICAgICJkYXRlIjogIjIwMjYtMTItMTkiLAogICAgInRhZyI6ICJDZSBzb2lyIiwKICAgICJ0ZXh0IjogIlRvbmlnaHQgSSBnZXQgdG8gc2l0IGFjcm9zcyBhIHRhYmxlIGZyb20geW91IGluIFBhcmlzLCBpbiBhbiBhY3R1YWwgcmVzdGF1cmFudCwgbGlrZSBhIG5vcm1hbCBjb3VwbGUgd2hvIGRvIG5vdCBsaXZlIG9uIGRpZmZlcmVudCBjb250aW5lbnRzLiBJIGhhdmUgaW1hZ2luZWQgdGhpcyBkaW5uZXIgYW4gZW1iYXJyYXNzaW5nIG51bWJlciBvZiB0aW1lcy4gT3JkZXIgd2hhdGV2ZXIgbWFrZXMgeW91IGhhcHBpZXN0LiBXYXRjaGluZyB5b3UgZW5qb3kgZm9vZCBpcyBhIHRvcC1maXZlIHZpZXcgaW4gdGhpcyBjaXR5LCBhbmQgSSBoYXZlIHNlZW4gdGhlIHRvd2VyLiIKICB9LAogIHsKICAgICJuIjogMjAsCiAgICAiZGF0ZSI6ICIyMDI2LTEyLTIwIiwKICAgICJ0YWciOiAiUGFyaXMgYXZlYyB0b2kiLAogICAgInRleHQiOiAiUGFyaXMgdGlwIGZvciB0b3VyaXN0czogdGhlIGNpdHkgaXMgZmluZS4gUGFyaXMgdGlwIGZyb20gbWU6IGV2ZXJ5dGhpbmcgaW4gaXQgaXMgYmV0dGVyIHdpdGhpbiBhcm0ncyByZWFjaCBvZiBKdWxpZS4gVGhlIG11c2V1bXMgc2hvdWxkIHNpbXBseSBleGhpYml0IHlvdSB3YWxraW5nIHRocm91Z2ggdGhlbS4gSSB3b3VsZCBidXkgdGhlIHRpY2tldC4gSSBoYXZlIGJvdWdodCB0aGUgdGlja2V0LiBJdCB3YXMgY2FsbGVkIGEgcGxhbmUuIgogIH0sCiAgewogICAgIm4iOiAyMSwKICAgICJkYXRlIjogIjIwMjYtMTItMjEiLAogICAgInRhZyI6ICJNYWluIGRhbnMgbGEgbWFpbiIsCiAgICAidGV4dCI6ICJBIHNtYWxsIGNvbXBsaW1lbnQgdG9kYXkgZm9yIGEgc21hbGwgdGhpbmcgdGhhdCBpcyBub3Qgc21hbGw6IGhvbGRpbmcgeW91ciBoYW5kLiBTaXggdGltZSB6b25lcyBvZiBtZXNzYWdlcyBhbmQgY2FsbHMsIGFuZCBpdCB0dXJucyBvdXQgdGhlIGJlc3QgdGVjaG5vbG9neSB3YXMgaW52ZW50ZWQgYSB2ZXJ5IGxvbmcgdGltZSBhZ28uIE5vIG1vcmUgbGV0dGluZyBnbyBhdCB0aGUgZW5kIG9mIHRoZSBkYXkuIFdlbGwuIEV4Y2VwdCB0byBzbGVlcC4gQW5kIGV2ZW4gdGhlbiwgcmVsdWN0YW50bHkuIgogIH0sCiAgewogICAgIm4iOiAyMiwKICAgICJkYXRlIjogIjIwMjYtMTItMjIiLAogICAgInRhZyI6ICJWZXJzYWlsbGVzIiwKICAgICJ0ZXh0IjogIlRvZGF5IHdlIHdhbGsgdGhyb3VnaCBWZXJzYWlsbGVzLCB3aGVyZSBraW5ncyBidWlsdCBhIHBhbGFjZSB0byBzaG93IG9mZi4gQW1hdGV1cnMuIFRoZXkgaGFkIGdvbGQgY2VpbGluZ3M7IEkgaGF2ZSB5b3Ugb24gbXkgYXJtIGluIHRoZSBIYWxsIG9mIE1pcnJvcnMsIHdoaWNoIG1lYW5zIHRoZSBtb3N0IHZhbHVhYmxlIHRoaW5nIGluIHRoZSBidWlsZGluZyBhcnJpdmVkIGJ5IHRyYWluIHRoaXMgbW9ybmluZy4gTG91aXMgWElWIHNlbmRzIGhpcyByZWdhcmRzIGFuZCBoaXMgamVhbG91c3kuIgogIH0sCiAgewogICAgIm4iOiAyMywKICAgICJkYXRlIjogIjIwMjYtMTItMjMiLAogICAgInRhZyI6ICJEaXJlY3Rpb24gUG9pdGllcnMg8J+agiIsCiAgICAidGV4dCI6ICJUb2RheSB3ZSByaWRlIHRvIFBvaXRpZXJzLCB0byB5b3VyIGZhbWlseSwgdG8geW91ciBob21lIGdyb3VuZC4gVGhhbmsgeW91IGZvciBicmluZ2luZyBtZSBpbnRvIHRoZSByZWFsIHBhcnRzIG9mIHlvdXIgbGlmZSwgbm90IGp1c3QgdGhlIHBvc3RjYXJkIG9uZXMuIE1lZXRpbmcgdGhlIHBlb3BsZSB3aG8gbWFkZSB5b3UgaXMgbm90IGEgZm9ybWFsaXR5IGZvciBtZS4gSXQgaXMgdGhlIG1haW4gZXZlbnQgd2l0aCBiZXR0ZXIgZm9vZC4iCiAgfSwKICB7CiAgICAibiI6IDI0LAogICAgImRhdGUiOiAiMjAyNi0xMi0yNCIsCiAgICAidGFnIjogIkxhIHZlaWxsZSBkZSBOb8OrbCIsCiAgICAidGV4dCI6ICJDaHJpc3RtYXMgRXZlOiBjbGltYmluZyB0aGlzIG1vcm5pbmcsIHlvdXIgbWFtYW4ncyB0YWJsZSB0b25pZ2h0LiBUd28gdGhpbmdzLiBPbmUsIGlmIEkgZmFsbCBvZmYgdGhlIHdhbGwsIGNhdGNoIG15IGRpZ25pdHksIGl0IGlzIGZyYWdpbGUuIFR3bywgYmVpbmcgd2VsY29tZWQgaW50byB5b3VyIGZhbWlseSdzIENocmlzdG1hcyBpcyB0aGUgYmlnZ2VzdCBnaWZ0IG9mIG15IHllYXIsIGFuZCBpdCBpcyBub3QgZXZlbiBDaHJpc3RtYXMgeWV0LiBKb3lldXggTm/Dq2wsIG1hIGJlbGxlLiBJIGFtIGV4YWN0bHkgd2hlcmUgSSB3YW50IHRvIGJlLiIKICB9LAogIHsKICAgICJuIjogMjUsCiAgICAiZGF0ZSI6ICIyMDI2LTEyLTI1IiwKICAgICJ0YWciOiAiSm95ZXV4IE5vw6tsIPCfjoQiLAogICAgInRleHQiOiAiSm95ZXV4IE5vw6tsLCBKdWxpZS4gVGhlIGJpZyBkb29yLCBmb3IgdGhlIGJpZyBkYXkuIEhlcmUgaXMgdGhlIHRydXRoIEkgaGF2ZSBiZWVuIHNhdmluZzogSSBoYXZlIGhhZCB3b25kZXJmdWwgQ2hyaXN0bWFzZXMgaW4gQ2FuYWRhLCB3aXRoIHNub3cgYW5kIGZhbWlseSBhbmQgYWxsIG9mIGl0LiBCdXQgSSBoYXZlIG5ldmVyIHNwZW50IG9uZSBzaW5nbGUgQ2hyaXN0bWFzIGNvdW50aW5nIG15c2VsZiBsdWNreSBldmVyeSBob3VyIG9mIHRoZSBkYXksIGFuZCB0aGF0IGlzIHdoYXQgdG9kYXkgaXMsIGJlY2F1c2UgdG9kYXkgSSBhbSB3aXRoIHlvdSwgaW4geW91ciBob21lLCBhdCB5b3VyIHRhYmxlLCBpbnNpZGUgdGhlIGxpZmUgeW91IGdyZXcgdXAgaW4uIFlvdSBhcmUgbm90IGEgcGFydCBvZiBteSBDaHJpc3RtYXMgdGhpcyB5ZWFyLiBZb3UgYXJlIHRoZSByZWFzb24gaXQgZmVlbHMgbGlrZSBvbmUuIEplIHQnYWltZSwgYXVqb3VyZCdodWkgZXQgdG91cyBsZXMgYXV0cmVzIGpvdXJzIGF1c3NpLiBNZXJyeSBDaHJpc3RtYXMsIG1vbiBhbW91ci4iCiAgfSwKICB7CiAgICAibiI6IDI2LAogICAgImRhdGUiOiAiMjAyNi0xMi0yNiIsCiAgICAidGFnIjogIkNoZXogbWFtaWUiLAogICAgInRleHQiOiAiVG9kYXksIHlvdXIgZ3JhbmRtYSdzLiBJIHdhbnQgeW91IHRvIGtub3cgSSBzZWUgd2hlcmUgeW91IGNvbWUgZnJvbSwgdGhlIHdhcm10aCBpbiB5b3VyIGZhbWlseSBkaWQgbm90IGFwcGVhciBmcm9tIG5vd2hlcmUsIGl0IHdhcyBoYW5kZWQgZG93biBsaWtlIGEgcmVjaXBlLiBXYXRjaGluZyB5b3Ugd2l0aCB0aGUgcGVvcGxlIHdobyByYWlzZWQgeW91IGlzIG9uZSBvZiBteSBmYXZvdXJpdGUgdGhpbmdzIGluIEZyYW5jZS4gQWxzbywgSSBhbSB0b2xkIGdyYW5kbW90aGVycyBmZWVkIGd1ZXN0cyB3aXRob3V0IG1lcmN5LCBhbmQgSSBoYXZlIG1hZGUgbXkgcGVhY2Ugd2l0aCBpdC4iCiAgfSwKICB7CiAgICAibiI6IDI3LAogICAgImRhdGUiOiAiMjAyNi0xMi0yNyIsCiAgICAidGFnIjogIkwnYW5uaXZlcnNhaXJlIGRlIHBhcGEiLAogICAgInRleHQiOiAiWW91ciBwYXBhJ3MgYmlydGhkYXkgdG9kYXksIHRoZSB3aG9sZSBmYW1pbHkgdG9nZXRoZXIuIEEgY29tcGxpbWVudCBmb3IgdGhlIGRhdWdodGVyIGhlIHJhaXNlZDogeW91IGhvbm91ciB5b3VyIGZhbWlseSBpbiBldmVyeXRoaW5nIHlvdSBkbywgeW91ciBhbWJpdGlvbnMgaW5jbHVkZWQuIEhlIHNob3VsZCBiZSBwcm91ZC4gSSBhbSBhIGJpYXNlZCBvdXRzaWRlciBhbmQgZXZlbiBJIGNhbiBzZWUgaXQgY2xlYXJseS4gV2lzaCBoaW0gYSBoYXBweSBiaXJ0aGRheSBmcm9tIHRoZSBDYW5hZGlhbi4gVGhlbiB0ZWxsIGhpbSB0aGUgQ2FuYWRpYW4gc2FpZCBoaXMgZGF1Z2h0ZXIgaXMgZXh0cmFvcmRpbmFyeSwgaW4gRnJlbmNoLCBzbyBpdCBjb3VudHMgZG91YmxlLiIKICB9LAogIHsKICAgICJuIjogMjgsCiAgICAiZGF0ZSI6ICIyMDI2LTEyLTI4IiwKICAgICJ0YWciOiAiUmV0b3VyIMOgIFBhcmlzIPCfmoIiLAogICAgInRleHQiOiAiQmFjayB0byBQYXJpcyB0b25pZ2h0LCBqdXN0IHVzIGFnYWluLiBQb2l0aWVycyBnYXZlIG1lIHlvdXIgcGFzdDsgUGFyaXMgZ2l2ZXMgbWUgeW91ciBwcmVzZW50OyBhbmQgc29tZXdoZXJlIGluIGEgdHJhaW4gc2VhdCBuZXh0IHRvIHlvdSwgd2F0Y2hpbmcgRnJhbmNlIGdvIGRhcmsgb3V0c2lkZSB0aGUgd2luZG93LCBpcyBleGFjdGx5IG15IGZhdm91cml0ZSBwbGFjZSBvbiBFYXJ0aC4gSSBjaGVja2VkLiBJdCBpcyB0aGlzIG9uZS4iCiAgfSwKICB7CiAgICAibiI6IDI5LAogICAgImRhdGUiOiAiMjAyNi0xMi0yOSIsCiAgICAidGFnIjogIkxlcyBDYXRhY29tYmVzIPCfkoAiLAogICAgInRleHQiOiAiVG9kYXkgd2UgZGVzY2VuZCBpbnRvIHRoZSBDYXRhY29tYnMsIGFuIGVtcGlyZSBvZiB0aGUgZGVhZCwgc2l4IG1pbGxpb24gUGFyaXNpYW5zIGFuZCBub3Qgb25lIG9mIHRoZW0gYXMgYWxpdmUgYXMgeW91LiBJZiBJIGdldCBzcG9va2VkIEkgd2lsbCBob2xkIHlvdXIgaGFuZCBhbmQgY2xhaW0gaXQgd2FzIHJvbWFuY2UuIEl0IGlzIGFsd2F5cyByb21hbmNlLiBUaGUgc2t1bGxzIGFyZSBqdXN0IHdpdG5lc3Nlcy4iCiAgfSwKICB7CiAgICAibiI6IDMwLAogICAgImRhdGUiOiAiMjAyNi0xMi0zMCIsCiAgICAidGFnIjogIkF2YW50IGxlIGdyYW5kIHNvaXIiLAogICAgInRleHQiOiAiVG9tb3Jyb3cgaXMgTmV3IFllYXIncyBFdmUsIHNvIHRvZGF5IGlzIGZvciB0aGUgcXVpZXQgY29tcGxpbWVudDogdGhpcyB0cmlwIGlzIGZseWluZywgYW5kIEkgYW0gbm90IHJlYWR5LCBhbmQgSSBhbSBhbHNvIG5vdCBzYWQgeWV0LCBiZWNhdXNlIHlvdSBhcmUgcmlnaHQgaGVyZS4gV2hhdGV2ZXIgd2UgZG8gdG9kYXksIGEgbWFya2V0LCBhIHN0cmVldCwgYSB3YXJtIGRyaW5rLCBJIGFtIHN0b3JpbmcgaXQgdXAgbGlrZSBwcm92aXNpb25zLiBZb3UgYXJlIG15IGZhdm91cml0ZSBwbGFjZSB0byBiZSBpbiBhbnkgd2VhdGhlci4iCiAgfSwKICB7CiAgICAibiI6IDMxLAogICAgImRhdGUiOiAiMjAyNi0xMi0zMSIsCiAgICAidGFnIjogIkJvbm5lIGFubsOpZSDinKgiLAogICAgInRleHQiOiAiTmV3IFllYXIncyBFdmUgaW4gUGFyaXMsIGRpbm5lciBpbiBNb250bWFydHJlLCB0aGVuIHRoZSBzdGVwcyBvZiBTYWNyw6ktQ8WTdXIgYXQgbWlkbmlnaHQuIEp1bGllOiBhIHllYXIgYWdvIEkgY291bGQgbm90IGhhdmUgaW1hZ2luZWQgdGhpcyBleGFjdCBuaWdodC4gV2hlbiB0aGUgY2xvY2sgdHVybnMsIEkgZ2V0IHRvIHN0YXJ0IGEgYnJhbmQgbmV3IHllYXIgc3RhbmRpbmcgbmV4dCB0byB0aGUgcGVyc29uIEkgc3BlbnQgdGhlIG9sZCBvbmUgbWlzc2luZy4gTWFrZSBhIHdpc2ggYXQgbWlkbmlnaHQuIEkgd2lsbCBiZSBidXN5IHRoYW5raW5nIG1pbmUgZm9yIGNvbWluZyB0cnVlIGVhcmx5LiIKICB9LAogIHsKICAgICJuIjogMzIsCiAgICAiZGF0ZSI6ICIyMDI3LTAxLTAxIiwKICAgICJ0YWciOiAiRGlyZWN0aW9uIEFubmVjeSDwn5qCIiwKICAgICJ0ZXh0IjogIkJvbm5lIGFubsOpZSwgbW9uIGFtb3VyLiBKYW51YXJ5IDFzdCwgYSB0cmFpbiB0byBBbm5lY3ksIG1vdW50YWlucyBhbmQgYSBsYWtlIGFuZCB5b3UgaW4gdGhlIHdpbmRvdyBzZWF0IG9mIG15IHdob2xlIGxpZmUuIE5ldyB5ZWFyIHJlc29sdXRpb24sIG9uZSBpdGVtIG9ubHk6IG1vcmUgZGF5cyBsaWtlIHRoZSBsYXN0IGZpZnRlZW4uIEkgaW50ZW5kIHRvIGtlZXAgdGhpcyByZXNvbHV0aW9uIHdpdGggdW5yZWFzb25hYmxlIGRlZGljYXRpb24uIgogIH0sCiAgewogICAgIm4iOiAzMywKICAgICJkYXRlIjogIjIwMjctMDEtMDIiLAogICAgInRhZyI6ICJBbm5lY3kiLAogICAgInRleHQiOiAiQW5uZWN5IGlzIHNob3dpbmcgb2ZmIHRvZGF5LCB0aGUgbGFrZSwgdGhlIG9sZCB0b3duLCB0aGUgbW91bnRhaW5zIHBvc2luZyBiZWhpbmQgZXZlcnl0aGluZy4gRmluZS4gQmVhdXRpZnVsLiBBbmQgc3RpbGwsIHRoZSBiZXN0IHZpZXcgcmVtYWlucyB5b3UsIHNsaWdodGx5IGNvbGQsIHByb2JhYmx5IHN0ZWFsaW5nIG15IHdhcm10aCwgY29tcGxldGVseSB1bmJvdGhlcmVkLiBUYWtlIGl0LiBJdCB3YXMgYWx3YXlzIHlvdXJzLiBUaGUgd2FybXRoIGFuZCBldmVyeXRoaW5nIGVsc2UuIgogIH0sCiAgewogICAgIm4iOiAzNCwKICAgICJkYXRlIjogIjIwMjctMDEtMDMiLAogICAgInRhZyI6ICJEZXJuaWVyIGpvdXIgw6AgQW5uZWN5IiwKICAgICJ0ZXh0IjogIkxhc3QgZGF5IGluIEFubmVjeS4gQSBjb21wbGltZW50IGZvciB5b3VyIHRyYXZlbCBzdHlsZTogeW91IGRvIG5vdCBydXNoIGJlYXV0eS4gWW91IHN0b3AsIHlvdSBsb29rLCB5b3UgdGFzdGUsIHlvdSBsYXVnaCBpbiB0aGUgbWlkZGxlIG9mIHN0cmVldHMuIFRyYXZlbGxpbmcgd2l0aCB5b3UgdGF1Z2h0IG1lIHRoYXQgYSBwbGFjZSBpcyBub3QgYSBjaGVja2xpc3QuIEl0IGlzIGEgcGVyc29uIHlvdSBhcmUgd2l0aCwgcGx1cyBzY2VuZXJ5LiBNb3N0bHkgdGhlIHBlcnNvbi4iCiAgfSwKICB7CiAgICAibiI6IDM1LAogICAgImRhdGUiOiAiMjAyNy0wMS0wNCIsCiAgICAidGFnIjogIlJldG91ciDDoCBQYXJpcyDwn5qCIiwKICAgICJ0ZXh0IjogIkJhY2sgdG8gUGFyaXMgdG9kYXkuIFR3byBkb29ycyBsZWZ0IGFmdGVyIHRoaXMgb25lLCBhbmQgSSByZWZ1c2UgdG8gc3BlbmQgdGhlbSBiZWluZyBzYWQgZWFybHkuIFNvIGluc3RlYWQ6IHRoYW5rIHlvdSBmb3IgdGhpcyB0cmlwLCBmb3IgeW91ciBmYW1pbHksIHlvdXIgY2l0eSwgeW91ciBwYXRpZW5jZSB3aXRoIG15IEZyZW5jaCwgYW5kIGZvciBiZWluZyBldmVuIGJldHRlciBpbiBwZXJzb24gdGhhbiB0aGUgdmVyc2lvbiBJIGZlbGwgZm9yIGZyb20gNiwwMDAga2lsb21ldHJlcyBhd2F5LiBUaGF0IHZlcnNpb24gaGFkIGEgdmVyeSBoaWdoIGJhci4gWW91IGNsZWFyZWQgaXQgaW4gdGhlIGFycml2YWxzIGhhbGwuIgogIH0sCiAgewogICAgIm4iOiAzNiwKICAgICJkYXRlIjogIjIwMjctMDEtMDUiLAogICAgInRhZyI6ICJMZSBkZXJuaWVyIGpvdXIgcGxlaW4iLAogICAgInRleHQiOiAiTGFzdCBmdWxsIGRheS4gTGV0IHVzIHNwZW5kIGl0IHNsb3dseSBhbmQgb24gcHVycG9zZS4gV2hhdGV2ZXIgd2UgZG8sIEkgd2FudCB5b3UgdG8gaGVhciB0aGlzIHBsYWlubHksIGluIHdyaXRpbmcsIHdoZXJlIHlvdSBjYW4gcmVyZWFkIGl0IGluIEZlYnJ1YXJ5IHdoZW4gSSBhbSBmYXI6IHRoaXMgd2FzIHRoZSBiZXN0IHRyaXAgb2YgbXkgbGlmZSwgYW5kIGl0IHdhcyBub3QgY2xvc2UsIGFuZCBpdCB3YXMgbm90IHRoZSBwbGFjZXMuIEMnw6l0YWl0IHRvaS4gSXQgd2FzIGFsd2F5cyBnb2luZyB0byBiZSB5b3UuIgogIH0sCiAgewogICAgIm4iOiAzNywKICAgICJkYXRlIjogIjIwMjctMDEtMDYiLAogICAgInRhZyI6ICJQYXMgdW4gYXUgcmV2b2lyIPCfpI0iLAogICAgInRleHQiOiAiVGhlIGxhc3QgZG9vciwgYW5kIEkgYW0gbm90IHdhc3RpbmcgaXQgb24gZ29vZGJ5ZSwgYmVjYXVzZSB0aGlzIGlzIG5vdCBvbmUuIFRvZGF5IEkgZmx5IGhvbWUsIGFuZCB5ZXMsIG15IGhlYXJ0IGlzIGRvaW5nIHRoZSB0aGluZy4gQnV0IGxpc3RlbiB0byB5b3VyIENhbmFkaWFuOiBkaXN0YW5jZSBnb3QgYmVhdGVuIG9uY2UsIHRob3JvdWdobHksIGZvciB0aHJlZSB3ZWVrcywgYW5kIGl0IHdpbGwgYmUgYmVhdGVuIGFnYWluLiBVbnRpbCB0aGVuIHlvdSBoYXZlIDM3IGRvb3JzIG9mIGV2aWRlbmNlIHRoYXQgeW91IGFyZSBsb3ZlZCwgb3V0IGxvdWQsIG9uIHB1cnBvc2UsIGJ5IGEgbWFuIHdobyBpcyBhbHJlYWR5IHBsYW5uaW5nIGhpcyB3YXkgYmFjay4gVGhpcyBjYWxlbmRhciBpcyBvdmVyLiBVcyBpcyBub3QuIEplIHQnYWltZSwgSnVsaWUuIMOAIGJpZW50w7R0LCBqYW1haXMgYWRpZXUuIOKAlCB0b24gQ2FuYWRpZW4sIHF1aSB0J2FpbWUgdGVsbGVtZW50LCBldCBxdWkgcmV2aWVudC4iCiAgfQpdCg=="); })
+        .then(function (data) {
+          var normalized = normalizeDoors(data);
+          if (normalized) doors = normalized;
+          init();
+        })
+        .catch(function () { init(); });
+    </script>
+  </body>
+</html>
